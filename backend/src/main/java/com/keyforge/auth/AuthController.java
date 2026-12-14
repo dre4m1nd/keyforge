@@ -3,10 +3,8 @@ package com.keyforge.auth;
 import com.keyforge.auth.dto.ChangePasswordRequest;
 import com.keyforge.auth.dto.LoginRequest;
 import com.keyforge.auth.dto.LoginResponse;
-import com.keyforge.auth.dto.UserView;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -38,10 +36,5 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout() {
         authService.logout();
-    }
-
-    @GetMapping("/me")
-    public UserView me() {
-        return authService.me();
     }
 }

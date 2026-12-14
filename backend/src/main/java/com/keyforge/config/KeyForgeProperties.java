@@ -14,18 +14,13 @@ public record KeyForgeProperties(
         int maxAadBytes,
         int loginMaxFailures,
         Duration loginLockDuration,
-        boolean rateLimitEnabled,
-        int rateLimitRps,
-        int rateLimitBurst,
-        int auditBatchSize,
-        int auditFlushMs,
-        int auditQueueCapacity,
-        int auditAckTimeoutMs,
         Db businessDb,
-        Db auditDb,
         Db migration,
-        Db auditMigration,
-        List<String> corsOrigins) {
+        List<String> corsOrigins,
+        String seedUserUsername,
+        String seedUserPassword,
+        String seedAuditorUsername,
+        String seedAuditorPassword) {
 
     public record Db(String url, String username, String password) {
     }

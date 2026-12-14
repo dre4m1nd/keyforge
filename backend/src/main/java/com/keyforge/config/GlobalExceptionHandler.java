@@ -9,7 +9,6 @@ import cn.dev33.satoken.exception.NotRoleException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
-import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -51,29 +50,6 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleNotRole(Exception exception) {
         return problem(ErrorCode.FORBIDDEN_ROLE, ErrorCode.FORBIDDEN_ROLE.defaultDetail());
     }
-
-    @ExceptionHandler(RedisConnectionFailureException.class)
-    public ResponseEntity<Object> handleRedis(RedisConnectionFailureException exception) {
-        log.warn("redis unavailable");
-        return problem(ErrorCode.DEPENDENCY_UNAVAILABLE, ErrorCode.DEPENDENCY_UNAVAILABLE.defaultDetail());
-    }
-    @ExceptionHandler(org.springframework.data.redis.RedisSystemException.class)
-    public ResponseEntity<Object> handleRedisSystem(org.springframework.data.redis.RedisSystemException exception) {
-        log.warn("redis command failed");
-        return problem(ErrorCode.DEPENDENCY_UNAVAILABLE, ErrorCode.DEPENDENCY_UNAVAILABLE.defaultDetail());
-    }
-
-    @ExceptionHandler(org.springframework.dao.QueryTimeoutException.class)
-    public ResponseEntity<Object> handleTimeout(org.springframework.dao.QueryTimeoutException exception) {
-        String message = exception.getMessage();
-        if (message != null && message.contains("Redis")) {
-            log.warn("redis command timed out");
-            return problem(ErrorCode.DEPENDENCY_UNAVAILABLE, ErrorCode.DEPENDENCY_UNAVAILABLE.defaultDetail());
-        }
-        log.error("database timeout requestId={}", com.keyforge.common.RequestContext.requestId(), exception);
-        return problem(ErrorCode.INTERNAL, ErrorCode.INTERNAL.defaultDetail());
-    }
-
 
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<Object> handleDatabase(DataAccessException exception) {

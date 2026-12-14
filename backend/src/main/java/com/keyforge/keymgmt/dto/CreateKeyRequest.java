@@ -5,6 +5,5 @@ import jakarta.validation.constraints.NotEmpty;
 import java.util.List;
 
 public record CreateKeyRequest(@NotBlank String name, @NotBlank String type, @NotBlank String algorithm,
-                               @NotEmpty List<String> purposes, QuotaRequest quota,
-                               List<AclEntryRequest> acl) {
+                               @NotEmpty List<String> purposes) {
 }

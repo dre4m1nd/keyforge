@@ -34,7 +34,7 @@ public class KeyHierarchyService {
     public record GeneratedMaterial(byte[] privateMaterial, byte[] publicMaterial) {
     }
 
-    public record WrappedMaterial(byte[] blob, byte[] nonce, String algorithm, int kekVersion) {
+    public record WrappedMaterial(byte[] blob, int kekVersion) {
     }
 
     public static final int ALG_SM4_GCM_128 = 1;
@@ -116,7 +116,7 @@ public class KeyHierarchyService {
         } finally {
             Arrays.fill(kek, (byte) 0);
         }
-        return new WrappedMaterial(blob, nonce, algId == ALG_SM2 ? "SM4-GCM-128" : "SM4-GCM-128", kekVersion);
+        return new WrappedMaterial(blob, kekVersion);
     }
 
     public byte[] unwrap(UUID keyId, int version, String type, int algId, byte[] blob, int kekVersion) {

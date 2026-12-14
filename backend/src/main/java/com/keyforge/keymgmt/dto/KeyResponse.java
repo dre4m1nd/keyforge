@@ -4,10 +4,10 @@ import com.keyforge.keymgmt.KeyRow;
 
 public record KeyResponse(KeyView key) {
 
-    public static KeyResponse of(KeyRow row, java.util.List<AclView> acl) {
+    public static KeyResponse of(KeyRow row) {
         return new KeyResponse(new KeyView(row.getId(), row.getName(), row.getType(), row.getAlgorithm(),
                 row.getState(), row.getActiveVersion(), purposes(row.getPurposes()), row.getOwnerId(),
-                row.getCreatedAt(), acl));
+                row.getCreatedAt()));
     }
 
     public static java.util.List<String> purposes(String purposes) {

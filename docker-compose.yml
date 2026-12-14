@@ -8,7 +8,6 @@ services:
       POSTGRES_PASSWORD: ${KEYFORGE_POSTGRES_ADMIN_PASSWORD:-keyforge_admin_dev}
       KEYFORGE_MIGRATOR_PASSWORD: ${KEYFORGE_MIGRATOR_PASSWORD:-keyforge_migrator_dev}
       KEYFORGE_APP_PASSWORD: ${KEYFORGE_APP_PASSWORD:-keyforge_app_dev}
-      KEYFORGE_AUDITOR_PASSWORD: ${KEYFORGE_AUDITOR_PASSWORD:-keyforge_auditor_dev}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
@@ -19,17 +18,3 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
-
-  redis:
-    image: redis:8.12.2
-    container_name: keyforge-redis
-    command: ["redis-server", "--requirepass", "${KEYFORGE_REDIS_PASSWORD:-keyforge_redis_dev}", "--appendonly", "no"]
-    ports:
-      - "127.0.0.1:6379:6379"
-    healthcheck:
-      test: ["CMD-SHELL", "redis-cli -a \"$${KEYFORGE_REDIS_PASSWORD}\" ping | grep -q PONG"]
-      interval: 2s
-      timeout: 3s
-      retries: 30
-    environment:
-      KEYFORGE_REDIS_PASSWORD: ${KEYFORGE_REDIS_PASSWORD:-keyforge_redis_dev}

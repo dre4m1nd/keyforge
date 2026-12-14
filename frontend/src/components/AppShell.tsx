@@ -1,4 +1,3 @@
-import type { MenuProps } from 'antd';
 import { Alert, App as AntApp, Button, Form, Input, Layout, Menu, Modal, Space, Tag, Typography } from 'antd';
 import { useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -11,41 +10,29 @@ const { Header, Sider, Content } = Layout;
 
 const ROLE_LABELS: Record<Role, string> = {
   ADMIN: '管理员',
-  USER: '应用使用者',
+  USER: '使用者',
   AUDITOR: '审计员',
 };
 
 const ROLE_NOTES: Record<Role, string> = {
-  ADMIN:
-    '管理员视图：可创建/轮换/激活/吊销/销毁密钥与用户；按职责分离，不显示密码运算入口，也不可读取审计明细。',
-  USER: '应用使用者视图：只显示被 ACL 授权的密钥；可进入运算台执行加解密/签名验签；看不到密钥管理与用户管理操作。',
-  AUDITOR: '审计员视图：只读密钥元数据与审计日志；可执行链式校验；不显示密码运算与密钥写操作。',
+  ADMIN: '管理员：创建/吊销/销毁密钥；按职责分离，不显示密码运算与审计明细。',
+  USER: '使用者：用管理员创建的密钥执行加解密/签名验签，看不到密钥管理操作。',
+  AUDITOR: '审计员：只读密钥元数据与审计日志，不能执行密钥或运算操作。',
 };
 
-function navItems(role: Role): MenuProps['items'] {
-  const items: MenuProps['items'] = [
-    { key: '/', label: '概览' },
-    { key: '/keys', label: '密钥管理' },
-  ];
-  if (role === 'USER') {
-    items.push({ key: '/crypto', label: '密码运算' });
-  }
+function navItems(role: Role) {
+  const items = [{ key: '/', label: '控制台' }];
   if (role === 'AUDITOR') {
     items.push({ key: '/audit', label: '审计日志' });
-  }
-  if (role === 'ADMIN') {
-    items.push({ key: '/admin/users', label: '用户管理' });
   }
   return items;
 }
 
 function pageTitle(pathname: string): string {
-  if (pathname.startsWith('/keys/')) return '密钥详情';
-  if (pathname.startsWith('/keys')) return '密钥管理';
-  if (pathname.startsWith('/crypto')) return '密码运算';
-  if (pathname.startsWith('/audit')) return '审计日志';
-  if (pathname.startsWith('/admin/users')) return '用户管理';
-  return '概览';
+  if (pathname.startsWith('/audit')) {
+    return '审计日志';
+  }
+  return '控制台';
 }
 
 export function AppShell() {
@@ -61,13 +48,7 @@ export function AppShell() {
     return null;
   }
 
-  const selectedKey = location.pathname.startsWith('/keys')
-    ? '/keys'
-    : location.pathname.startsWith('/admin')
-      ? '/admin/users'
-      : location.pathname === '/'
-        ? '/'
-        : location.pathname;
+  const selectedKey = location.pathname.startsWith('/audit') ? '/audit' : '/';
 
   async function logout() {
     await signOut();
@@ -76,10 +57,7 @@ export function AppShell() {
 
   async function changePassword(values: { oldPassword: string; newPassword: string }) {
     try {
-      await api.changePassword({
-        oldPassword: values.oldPassword,
-        newPassword: values.newPassword,
-      });
+      await api.changePassword({ oldPassword: values.oldPassword, newPassword: values.newPassword });
       message.success('口令已修改，请使用新口令重新登录');
       setAccountOpen(false);
       form.resetFields();
@@ -121,7 +99,7 @@ export function AppShell() {
           className="kf-menu"
         />
         <div className="kf-sider-foot">
-          <Tag color="blue">SA-TOKEN · REDIS</Tag>
+          <Tag color="blue">SA-TOKEN · 内存会话</Tag>
           <Typography.Text className="kf-foot-note">v1.0 · 密钥材料永不出现在浏览器</Typography.Text>
         </div>
       </Sider>

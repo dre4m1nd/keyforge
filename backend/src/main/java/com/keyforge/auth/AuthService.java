@@ -11,7 +11,6 @@ import com.keyforge.common.ErrorCode;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
-import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -97,11 +96,4 @@ public class AuthService {
         cn.dev33.satoken.stp.StpUtil.logout();
     }
 
-    public UserView me() {
-        return UserViewMapper.from(actorProvider.currentUser());
-    }
-
-    public UUID loginId() {
-        return UUID.fromString(cn.dev33.satoken.stp.StpUtil.getLoginIdAsString());
-    }
 }

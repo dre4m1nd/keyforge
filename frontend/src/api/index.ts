@@ -2,23 +2,15 @@ import axios from 'axios';
 import { clearSession, getToken } from '../lib/session';
 import { toApiError } from './errors';
 import type {
-  AclPatchBody,
   AuditEvent,
-  Checkpoint,
   CreateKeyBody,
   DecryptResponse,
   EncryptResponse,
-  Health,
-  KeyVersion,
   KeyView,
   LoginResponse,
   PageResponse,
   SignResponse,
-  SystemInfo,
-  Usage,
-  User,
   VerifyResponse,
-  VerifyResult,
 } from './types';
 
 const http = axios.create({
@@ -65,11 +57,6 @@ export const api = {
     await http.post('/auth/logout');
   },
 
-  async me(): Promise<User> {
-    const { data } = await http.get<User>('/auth/me');
-    return data;
-  },
-
   async keys(params?: {
     state?: string;
     type?: string;
@@ -80,35 +67,8 @@ export const api = {
     return data;
   },
 
-  async key(id: string): Promise<KeyView> {
-    const { data } = await http.get<KeyView>(`/keys/${id}`);
-    return data;
-  },
-
-  async versions(id: string): Promise<KeyVersion[]> {
-    const { data } = await http.get<KeyVersion[]>(`/keys/${id}/versions`);
-    return data;
-  },
-
-  async usage(id: string): Promise<Usage> {
-    const { data } = await http.get<Usage>(`/keys/${id}/usage`);
-    return data;
-  },
-
   async createKey(body: CreateKeyBody): Promise<KeyView> {
     const { data } = await http.post<{ key: KeyView }>('/keys', body);
-    return data.key;
-  },
-
-  async rotate(id: string, reason: string): Promise<KeyView> {
-    const { data } = await http.post<{ key: KeyView }>(`/keys/${id}/rotate`, { reason });
-    return data.key;
-  },
-
-  async activate(id: string, version: number, reason: string): Promise<KeyView> {
-    const { data } = await http.post<{ key: KeyView }>(`/keys/${id}/versions/${version}/activate`, {
-      reason,
-    });
     return data.key;
   },
 
@@ -123,10 +83,6 @@ export const api = {
       confirmName,
     });
     return data.key;
-  },
-
-  async updateAcl(id: string, body: AclPatchBody): Promise<void> {
-    await http.patch(`/keys/${id}/acl`, body);
   },
 
   async encrypt(body: { keyId: string; plaintext: string; aad?: string }): Promise<EncryptResponse> {
@@ -152,7 +108,6 @@ export const api = {
   async auditEvents(params: {
     action?: string;
     outcome?: string;
-    phase?: string;
     actorId?: string;
     resourceId?: string;
     fromSeq?: number;
@@ -161,49 +116,6 @@ export const api = {
     size?: number;
   }): Promise<PageResponse<AuditEvent>> {
     const { data } = await http.get<PageResponse<AuditEvent>>('/audit/events', { params });
-    return data;
-  },
-
-  async auditVerify(fromSeq: number, toSeq: number): Promise<VerifyResult> {
-    const { data } = await http.post<VerifyResult>('/audit/verify', { fromSeq, toSeq });
-    return data;
-  },
-
-  async checkpoint(): Promise<Checkpoint> {
-    const { data } = await http.get<Checkpoint>('/audit/checkpoint');
-    return data;
-  },
-
-  async users(params?: { page?: number; size?: number }): Promise<PageResponse<User>> {
-    const { data } = await http.get<PageResponse<User>>('/admin/users', { params });
-    return data;
-  },
-
-  async createUser(body: {
-    username: string;
-    role: 'USER' | 'AUDITOR';
-    initialPassword: string;
-  }): Promise<User> {
-    const { data } = await http.post<{ user: User }>('/admin/users', body);
-    return data.user;
-  },
-
-  async patchUser(id: string, body: { role?: string; state?: string }): Promise<User> {
-    const { data } = await http.patch<{ user: User }>(`/admin/users/${id}`, body);
-    return data.user;
-  },
-
-  async resetPassword(id: string, newPassword: string): Promise<void> {
-    await http.post(`/admin/users/${id}/reset-password`, { newPassword });
-  },
-
-  async system(): Promise<SystemInfo> {
-    const { data } = await http.get<SystemInfo>('/admin/system');
-    return data;
-  },
-
-  async health(): Promise<Health> {
-    const { data } = await axios.get<Health>('/health', { timeout: 5000 });
     return data;
   },
 };

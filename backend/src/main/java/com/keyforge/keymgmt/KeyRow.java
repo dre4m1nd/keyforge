@@ -13,7 +13,6 @@ public class KeyRow {
     private String state;
     private UUID ownerId;
     private int activeVersion;
-    private long rowVersion;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -79,14 +78,6 @@ public class KeyRow {
 
     public void setActiveVersion(int activeVersion) {
         this.activeVersion = activeVersion;
-    }
-
-    public long getRowVersion() {
-        return rowVersion;
-    }
-
-    public void setRowVersion(long rowVersion) {
-        this.rowVersion = rowVersion;
     }
 
     public Instant getCreatedAt() {

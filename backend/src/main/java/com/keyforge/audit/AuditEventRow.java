@@ -6,9 +6,7 @@ import java.util.UUID;
 public class AuditEventRow {
 
     private long seq;
-    private UUID eventId;
     private Instant ts;
-    private String phase;
     private String action;
     private UUID actorId;
     private String actorRole;
@@ -19,9 +17,6 @@ public class AuditEventRow {
     private String clientIp;
     private String requestId;
     private String detailJson;
-    private byte[] prevHash;
-    private byte[] entryHash;
-    private byte[] mac;
 
     public long getSeq() {
         return seq;
@@ -31,28 +26,12 @@ public class AuditEventRow {
         this.seq = seq;
     }
 
-    public UUID getEventId() {
-        return eventId;
-    }
-
-    public void setEventId(UUID eventId) {
-        this.eventId = eventId;
-    }
-
     public Instant getTs() {
         return ts;
     }
 
     public void setTs(Instant ts) {
         this.ts = ts;
-    }
-
-    public String getPhase() {
-        return phase;
-    }
-
-    public void setPhase(String phase) {
-        this.phase = phase;
     }
 
     public String getAction() {
@@ -133,29 +112,5 @@ public class AuditEventRow {
 
     public void setDetailJson(String detailJson) {
         this.detailJson = detailJson;
-    }
-
-    public byte[] getPrevHash() {
-        return prevHash;
-    }
-
-    public void setPrevHash(byte[] prevHash) {
-        this.prevHash = prevHash;
-    }
-
-    public byte[] getEntryHash() {
-        return entryHash;
-    }
-
-    public void setEntryHash(byte[] entryHash) {
-        this.entryHash = entryHash;
-    }
-
-    public byte[] getMac() {
-        return mac;
-    }
-
-    public void setMac(byte[] mac) {
-        this.mac = mac;
     }
 }
