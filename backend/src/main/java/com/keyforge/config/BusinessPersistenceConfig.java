@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 @Configuration
-@MapperScan(basePackages = {"com.keyforge.auth", "com.keyforge.keymgmt", "com.keyforge.audit"},
+@MapperScan(basePackages = {"com.keyforge.auth", "com.keyforge.keymgmt", "com.keyforge.audit", "com.keyforge.algorithm"},
         sqlSessionFactoryRef = "sqlSessionFactory")
 public class BusinessPersistenceConfig {
 

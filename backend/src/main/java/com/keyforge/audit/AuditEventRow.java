@@ -7,13 +7,16 @@ public class AuditEventRow {
 
     private long seq;
     private Instant ts;
+    private String severity;
     private String action;
     private UUID actorId;
     private String actorRole;
+    private UUID ownerId;
     private String resourceType;
     private String resourceId;
     private String outcome;
     private String errorCode;
+    private boolean adminOverride;
     private String clientIp;
     private String requestId;
     private String detailJson;
@@ -32,6 +35,14 @@ public class AuditEventRow {
 
     public void setTs(Instant ts) {
         this.ts = ts;
+    }
+
+    public String getSeverity() {
+        return severity;
+    }
+
+    public void setSeverity(String severity) {
+        this.severity = severity;
     }
 
     public String getAction() {
@@ -56,6 +67,14 @@ public class AuditEventRow {
 
     public void setActorRole(String actorRole) {
         this.actorRole = actorRole;
+    }
+
+    public UUID getOwnerId() {
+        return ownerId;
+    }
+
+    public void setOwnerId(UUID ownerId) {
+        this.ownerId = ownerId;
     }
 
     public String getResourceType() {
@@ -88,6 +107,14 @@ public class AuditEventRow {
 
     public void setErrorCode(String errorCode) {
         this.errorCode = errorCode;
+    }
+
+    public boolean isAdminOverride() {
+        return adminOverride;
+    }
+
+    public void setAdminOverride(boolean adminOverride) {
+        this.adminOverride = adminOverride;
     }
 
     public String getClientIp() {

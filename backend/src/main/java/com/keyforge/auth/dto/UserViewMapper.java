@@ -9,6 +9,7 @@ public final class UserViewMapper {
 
     public static UserView from(UserRow row) {
         return new UserView(row.getId(), row.getUsername(), row.getRole(), row.getState(),
-                row.isMustChangePassword(), row.getCreatedAt());
+                row.isMustChangePassword(), row.getQuotaLimit(), row.getQuotaUsed(), row.getBannedAt(),
+                row.getBanReason(), row.getCreatedAt());
     }
 }

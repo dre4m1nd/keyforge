@@ -20,7 +20,12 @@ public record KeyForgeProperties(
         String seedUserUsername,
         String seedUserPassword,
         String seedAuditorUsername,
-        String seedAuditorPassword) {
+        String seedAuditorPassword,
+        long defaultUserQuota,
+        long defaultKeyQuota,
+        long defaultKeyQuotaCap,
+        int rateLimitCapacity,
+        int rateLimitRefillPerSecond) {
 
     public record Db(String url, String username, String password) {
     }

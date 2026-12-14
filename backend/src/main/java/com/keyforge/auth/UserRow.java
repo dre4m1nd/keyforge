@@ -13,6 +13,10 @@ public class UserRow {
     private boolean mustChangePassword;
     private int failedAttempts;
     private Instant lockedUntil;
+    private long quotaLimit;
+    private long quotaUsed;
+    private Instant bannedAt;
+    private String banReason;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -78,6 +82,38 @@ public class UserRow {
 
     public void setLockedUntil(Instant lockedUntil) {
         this.lockedUntil = lockedUntil;
+    }
+
+    public long getQuotaLimit() {
+        return quotaLimit;
+    }
+
+    public void setQuotaLimit(long quotaLimit) {
+        this.quotaLimit = quotaLimit;
+    }
+
+    public long getQuotaUsed() {
+        return quotaUsed;
+    }
+
+    public void setQuotaUsed(long quotaUsed) {
+        this.quotaUsed = quotaUsed;
+    }
+
+    public Instant getBannedAt() {
+        return bannedAt;
+    }
+
+    public void setBannedAt(Instant bannedAt) {
+        this.bannedAt = bannedAt;
+    }
+
+    public String getBanReason() {
+        return banReason;
+    }
+
+    public void setBanReason(String banReason) {
+        this.banReason = banReason;
     }
 
     public Instant getCreatedAt() {

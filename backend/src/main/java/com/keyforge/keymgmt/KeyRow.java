@@ -13,6 +13,9 @@ public class KeyRow {
     private String state;
     private UUID ownerId;
     private int activeVersion;
+    private long quotaLimit;
+    private long quotaCap;
+    private long quotaUsed;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -78,6 +81,30 @@ public class KeyRow {
 
     public void setActiveVersion(int activeVersion) {
         this.activeVersion = activeVersion;
+    }
+
+    public long getQuotaLimit() {
+        return quotaLimit;
+    }
+
+    public void setQuotaLimit(long quotaLimit) {
+        this.quotaLimit = quotaLimit;
+    }
+
+    public long getQuotaCap() {
+        return quotaCap;
+    }
+
+    public void setQuotaCap(long quotaCap) {
+        this.quotaCap = quotaCap;
+    }
+
+    public long getQuotaUsed() {
+        return quotaUsed;
+    }
+
+    public void setQuotaUsed(long quotaUsed) {
+        this.quotaUsed = quotaUsed;
     }
 
     public Instant getCreatedAt() {

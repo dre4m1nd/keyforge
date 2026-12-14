@@ -33,12 +33,14 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
                 .addPathPatterns("/**")
                 .excludePathPatterns("/health", "/error", "/api/v1/auth/login", "/auth/login",
+                        "/api/v1/auth/register", "/auth/register",
                         "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html");
         registry.addInterceptor(mustChangePasswordInterceptor)
                 .addPathPatterns("/**")
                 .excludePathPatterns("/health", "/error", "/api/v1/auth/login", "/auth/login",
                         "/api/v1/auth/change-password", "/auth/change-password",
-                        "/api/v1/auth/logout", "/auth/logout");
+                        "/api/v1/auth/logout", "/auth/logout",
+                        "/api/v1/auth/register", "/auth/register");
     }
 
     @Override

@@ -69,6 +69,8 @@ public class StartupInitializer implements ApplicationRunner {
         user.setState("ACTIVE");
         user.setMustChangePassword(false);
         user.setFailedAttempts(0);
+        user.setQuotaLimit(properties.defaultUserQuota());
+        user.setQuotaUsed(0);
         user.setCreatedAt(now);
         user.setUpdatedAt(now);
         userMapper.insert(user);

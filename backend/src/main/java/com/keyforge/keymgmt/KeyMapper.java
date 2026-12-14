@@ -18,21 +18,34 @@ public interface KeyMapper {
 
     @Insert("""
             INSERT INTO crypto_key (id, name, type, algorithm, purposes, state, owner_id, active_version,
-                                    created_at, updated_at)
+                                    quota_limit, quota_cap, quota_used, created_at, updated_at)
             VALUES (#{id}, #{name}, #{type}, #{algorithm}, #{purposes}, #{state}, #{ownerId},
-                    #{activeVersion}, #{createdAt}, #{updatedAt})
+                    #{activeVersion}, #{quotaLimit}, #{quotaCap}, #{quotaUsed}, #{createdAt}, #{updatedAt})
             """)
     int insert(KeyRow row);
 
-    @Update("""
-            UPDATE crypto_key
-            SET state = #{state}, updated_at = #{now}
-            WHERE id = #{id}
-            """)
+    @Update("UPDATE crypto_key SET state = #{state}, updated_at = #{now} WHERE id = #{id}")
     int updateState(@Param("id") UUID id, @Param("state") String state, @Param("now") Instant now);
 
-    List<KeyRow> pageAll(@Param("state") String state, @Param("type") String type,
-                         @Param("limit") int limit, @Param("offset") long offset);
+    @Update("UPDATE crypto_key SET active_version = #{version}, updated_at = #{now} WHERE id = #{id}")
+    int updateActiveVersion(@Param("id") UUID id, @Param("version") int version,
+                            @Param("now") Instant now);
 
-    long countAll(@Param("state") String state, @Param("type") String type);
+    @Update("UPDATE crypto_key SET quota_limit = #{limit}, quota_cap = #{cap}, updated_at = #{now} WHERE id = #{id}")
+    int updateQuota(@Param("id") UUID id, @Param("limit") long limit, @Param("cap") long cap,
+                    @Param("now") Instant now);
+
+    @Update("""
+            UPDATE crypto_key
+            SET quota_used = quota_used + 1
+            WHERE id = #{id} AND quota_used < quota_limit
+            """)
+    int consumeQuota(UUID id);
+
+    List<KeyRow> pageAll(@Param("state") String state, @Param("type") String type,
+                         @Param("ownerId") UUID ownerId, @Param("limit") int limit,
+                         @Param("offset") long offset);
+
+    long countAll(@Param("state") String state, @Param("type") String type,
+                  @Param("ownerId") UUID ownerId);
 }

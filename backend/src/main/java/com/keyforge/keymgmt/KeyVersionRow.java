@@ -3,7 +3,7 @@ package com.keyforge.keymgmt;
 import java.time.Instant;
 import java.util.UUID;
 
-public class KeyMaterialRow {
+public class KeyVersionRow {
 
     private UUID keyId;
     private int version;

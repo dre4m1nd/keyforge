@@ -2,7 +2,12 @@ package com.keyforge.config;
 
 import com.keyforge.common.ApiException;
 import com.keyforge.common.ApiProblem;
+import com.keyforge.audit.AuditLevel;
+import com.keyforge.audit.AuditService;
+import com.keyforge.auth.ActorProvider;
+import com.keyforge.common.DeniedException;
 import com.keyforge.common.ErrorCode;
+import com.keyforge.crypto.RateLimitException;
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.NotRoleException;
@@ -23,6 +28,14 @@ public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    private final AuditService auditService;
+    private final ActorProvider actorProvider;
+
+    public GlobalExceptionHandler(AuditService auditService, ActorProvider actorProvider) {
+        this.auditService = auditService;
+        this.actorProvider = actorProvider;
+    }
+
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<Object> handleApi(ApiException exception) {
         ApiProblem problem = ApiProblem.of(exception.errorCode(), exception.detail());
@@ -41,6 +54,18 @@ public class GlobalExceptionHandler {
         return problem(ErrorCode.INVALID_REQUEST, "request body or parameters are invalid");
     }
 
+    @ExceptionHandler(DeniedException.class)
+    public ResponseEntity<Object> handleDenied(DeniedException exception) {
+        auditService.recordDenied(exception.denial());
+        if (exception instanceof RateLimitException rateLimit) {
+            return ResponseEntity.status(ErrorCode.RATE_LIMITED.httpStatus())
+                    .header("Retry-After", Long.toString(rateLimit.retryAfterSeconds()))
+                    .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                    .body(ApiProblem.of(ErrorCode.RATE_LIMITED, exception.detail()));
+        }
+        return handleApi(exception);
+    }
+
     @ExceptionHandler(NotLoginException.class)
     public ResponseEntity<Object> handleNotLogin(NotLoginException exception) {
         return problem(ErrorCode.INVALID_TOKEN, ErrorCode.INVALID_TOKEN.defaultDetail());
@@ -48,6 +73,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({NotRoleException.class, NotPermissionException.class})
     public ResponseEntity<Object> handleNotRole(Exception exception) {
+        try {
+            auditService.recordDenied(actorProvider.current(), AuditLevel.L4, "ACCESS_DENIED", "API", null,
+                    null, false, ErrorCode.FORBIDDEN_ROLE.code(), java.util.Map.of());
+        } catch (RuntimeException auditFailure) {
+            log.warn("could not record role denial", auditFailure);
+        }
         return problem(ErrorCode.FORBIDDEN_ROLE, ErrorCode.FORBIDDEN_ROLE.defaultDetail());
     }
 

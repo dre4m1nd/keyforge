@@ -3,6 +3,8 @@ package com.keyforge.auth;
 import com.keyforge.auth.dto.ChangePasswordRequest;
 import com.keyforge.auth.dto.LoginRequest;
 import com.keyforge.auth.dto.LoginResponse;
+import com.keyforge.auth.dto.RegisterRequest;
+import com.keyforge.auth.dto.UserView;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +21,12 @@ public class AuthController {
 
     public AuthController(AuthService authService) {
         this.authService = authService;
+    }
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public UserView register(@Valid @RequestBody RegisterRequest request) {
+        return authService.register(request);
     }
 
     @PostMapping("/login")

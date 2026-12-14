@@ -6,6 +6,7 @@
         <where>
             <if test="state != null">AND state = #{state}</if>
             <if test="type != null">AND type = #{type}</if>
+            <if test="ownerId != null">AND owner_id = #{ownerId}</if>
         </where>
     </sql>
 

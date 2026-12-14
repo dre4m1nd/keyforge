@@ -37,6 +37,11 @@ keyforge:
   seed-user-password: ${KEYFORGE_SEED_USER_PASSWORD:Alice!Dev2026}
   seed-auditor-username: ${KEYFORGE_SEED_AUDITOR:auditor}
   seed-auditor-password: ${KEYFORGE_SEED_AUDITOR_PASSWORD:Auditor!Dev2026}
+  default-user-quota: ${KEYFORGE_DEFAULT_USER_QUOTA:20000}
+  default-key-quota: ${KEYFORGE_DEFAULT_KEY_QUOTA:1000}
+  default-key-quota-cap: ${KEYFORGE_DEFAULT_KEY_QUOTA_CAP:1000}
+  rate-limit-capacity: ${KEYFORGE_RATE_LIMIT_CAPACITY:20}
+  rate-limit-refill-per-second: ${KEYFORGE_RATE_LIMIT_REFILL:5}
   business-db:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://127.0.0.1:5432/keyforge}
     username: ${SPRING_DATASOURCE_USERNAME:keyforge_app}
