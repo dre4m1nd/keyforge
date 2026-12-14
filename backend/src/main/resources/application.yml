@@ -1,0 +1,70 @@
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: keyforge
+  threads:
+    virtual:
+      enabled: true
+  flyway:
+    enabled: false
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:127.0.0.1}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:}
+      timeout: 2s
+      connect-timeout: 2s
+
+sa-token:
+  token-name: Authorization
+  token-prefix: Bearer
+  timeout: ${KEYFORGE_SESSION_TIMEOUT_SECONDS:7200}
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: false
+keyforge:
+  master-key-file: ${KEYFORGE_MASTER_KEY_FILE:./secrets/master.key}
+  bootstrap-admin-username: ${KEYFORGE_ADMIN_USERNAME:admin}
+  bootstrap-admin-password: ${KEYFORGE_BOOTSTRAP_ADMIN_PASSWORD:}
+  session-timeout: ${KEYFORGE_SESSION_TIMEOUT:2h}
+  max-payload-bytes: ${KEYFORGE_MAX_PAYLOAD_BYTES:1048576}
+  max-aad-bytes: ${KEYFORGE_MAX_AAD_BYTES:4096}
+  login-max-failures: ${KEYFORGE_LOGIN_MAX_FAILURES:10}
+  login-lock-duration: ${KEYFORGE_LOGIN_LOCK_DURATION:15m}
+  rate-limit-enabled: ${KEYFORGE_RATE_LIMIT_ENABLED:true}
+  rate-limit-rps: ${KEYFORGE_RATE_LIMIT_RPS:1000}
+  rate-limit-burst: ${KEYFORGE_RATE_LIMIT_BURST:2000}
+  audit-batch-size: ${KEYFORGE_AUDIT_BATCH_SIZE:64}
+  audit-flush-ms: ${KEYFORGE_AUDIT_FLUSH_MS:10}
+  audit-queue-capacity: ${KEYFORGE_AUDIT_QUEUE_CAPACITY:4096}
+  audit-ack-timeout-ms: ${KEYFORGE_AUDIT_ACK_TIMEOUT_MS:100}
+  cors-origins: ${KEYFORGE_CORS_ORIGINS:http://localhost:5173}
+  business-db:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://127.0.0.1:5432/keyforge}
+    username: ${SPRING_DATASOURCE_USERNAME:keyforge_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  audit-db:
+    url: ${KEYFORGE_AUDIT_DB_URL:jdbc:postgresql://127.0.0.1:5432/keyforge_audit}
+    username: ${KEYFORGE_AUDIT_DB_USERNAME:keyforge_auditor}
+    password: ${KEYFORGE_AUDIT_DB_PASSWORD:}
+  migration:
+    url: ${KEYFORGE_MIGRATION_URL:jdbc:postgresql://127.0.0.1:5432/keyforge}
+    username: ${KEYFORGE_MIGRATION_USERNAME:keyforge_migrator}
+    password: ${KEYFORGE_MIGRATION_PASSWORD:}
+  audit-migration:
+    url: ${KEYFORGE_AUDIT_MIGRATION_URL:jdbc:postgresql://127.0.0.1:5432/keyforge_audit}
+    username: ${KEYFORGE_AUDIT_MIGRATION_USERNAME:keyforge_migrator}
+    password: ${KEYFORGE_AUDIT_MIGRATION_PASSWORD:}
+
+logging:
+  level:
+    root: INFO
+    com.keyforge: INFO
+    org.mybatis: INFO

@@ -1,0 +1,18 @@
+# secrets and local data
+secrets/
+data/
+pgdata/
+redisdata/
+.env
+*.mv.db
+
+# build output / dependencies
+target/
+node_modules/
+dist/
+build/
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/

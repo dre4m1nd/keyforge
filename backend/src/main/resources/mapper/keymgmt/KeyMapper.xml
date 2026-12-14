@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.keyforge.keymgmt.KeyMapper">
+
+    <sql id="filters">
+        <where>
+            <if test="state != null">AND state = #{state}</if>
+            <if test="type != null">AND type = #{type}</if>
+        </where>
+    </sql>
+
+    <sql id="principalFilters">
+        <where>
+            <if test="principalId != null">
+                AND k.id IN (
+                    SELECT acl.key_id FROM key_acl acl
+                    WHERE acl.principal_type = 'USER' AND acl.principal_id = #{principalId}
+                )
+            </if>
+            <if test="state != null">AND k.state = #{state}</if>
+            <if test="type != null">AND k.type = #{type}</if>
+        </where>
+    </sql>
+
+    <select id="pageAll" resultType="com.keyforge.keymgmt.KeyRow">
+        SELECT * FROM crypto_key
+        <include refid="filters"/>
+        ORDER BY created_at DESC, id
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT count(*) FROM crypto_key
+        <include refid="filters"/>
+    </select>
+
+    <select id="pageForPrincipal" resultType="com.keyforge.keymgmt.KeyRow">
+        SELECT k.* FROM crypto_key k
+        <include refid="principalFilters"/>
+        ORDER BY k.created_at DESC, k.id
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countForPrincipal" resultType="long">
+        SELECT count(*) FROM crypto_key k
+        <include refid="principalFilters"/>
+    </select>
+</mapper>

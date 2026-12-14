@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.keyforge.audit.AuditEventMapper">
+
+    <resultMap id="auditEventMap" type="com.keyforge.audit.AuditEventRow">
+        <id column="seq" property="seq"/>
+        <result column="event_id" property="eventId"/>
+        <result column="ts" property="ts"/>
+        <result column="phase" property="phase"/>
+        <result column="action" property="action"/>
+        <result column="actor_id" property="actorId"/>
+        <result column="actor_role" property="actorRole"/>
+        <result column="resource_type" property="resourceType"/>
+        <result column="resource_id" property="resourceId"/>
+        <result column="outcome" property="outcome"/>
+        <result column="error_code" property="errorCode"/>
+        <result column="client_ip" property="clientIp"/>
+        <result column="request_id" property="requestId"/>
+        <result column="detail_json" property="detailJson"/>
+        <result column="prev_hash" property="prevHash"/>
+        <result column="entry_hash" property="entryHash"/>
+        <result column="mac" property="mac"/>
+    </resultMap>
+
+    <sql id="filters">
+        <where>
+            <if test="action != null">AND action = #{action}</if>
+            <if test="actorId != null">AND actor_id = #{actorId}</if>
+            <if test="resourceId != null">AND resource_id = #{resourceId}</if>
+            <if test="outcome != null">AND outcome = #{outcome}</if>
+            <if test="phase != null">AND phase = #{phase}</if>
+            <if test="fromSeq != null">AND seq &gt;= #{fromSeq}</if>
+            <if test="toSeq != null">AND seq &lt;= #{toSeq}</if>
+        </where>
+    </sql>
+
+    <select id="query" resultMap="auditEventMap">
+        SELECT seq, ts, phase, action, actor_id, actor_role, resource_type, resource_id, outcome,
+               error_code, client_ip, request_id, detail_json, prev_hash, entry_hash, mac
+        FROM audit_event
+        <include refid="filters"/>
+        ORDER BY seq DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countQuery" resultType="long">
+        SELECT count(*)
+        FROM audit_event
+        <include refid="filters"/>
+    </select>
+</mapper>

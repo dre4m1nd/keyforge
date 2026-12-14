@@ -1,0 +1,32 @@
+package com.keyforge.common;
+
+import java.util.UUID;
+
+public final class RequestContext {
+
+    public record Info(String requestId, String clientIp) {
+    }
+
+    private static final ThreadLocal<Info> CURRENT = new ThreadLocal<>();
+
+    private RequestContext() {
+    }
+
+    public static void set(String requestId, String clientIp) {
+        CURRENT.set(new Info(requestId, clientIp));
+    }
+
+    public static String requestId() {
+        Info info = CURRENT.get();
+        return info == null ? UUID.randomUUID().toString() : info.requestId();
+    }
+
+    public static String clientIp() {
+        Info info = CURRENT.get();
+        return info == null ? "127.0.0.1" : info.clientIp();
+    }
+
+    public static void clear() {
+        CURRENT.remove();
+    }
+}
