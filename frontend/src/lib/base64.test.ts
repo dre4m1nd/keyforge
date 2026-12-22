@@ -1,3 +1,4 @@
+// Base64 工具测试：UTF-8 文本/空串往返、任意字节往返、标准字母表（非 URL-safe）。
 import { describe, expect, it } from 'vitest';
 import { base64ToBytes, base64ToText, bytesToBase64, textToBase64 } from './base64';
 

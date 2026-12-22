@@ -1,3 +1,6 @@
+/**
+ * KeyForge 业务错误码定义。
+ */
 package com.keyforge.common;
 
 import org.springframework.http.HttpStatus;

@@ -1,3 +1,6 @@
+/**
+ * KeyForge 后端应用启动入口。
+ */
 package com.keyforge;
 
 import org.springframework.boot.SpringApplication;

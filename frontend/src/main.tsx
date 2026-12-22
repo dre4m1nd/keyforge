@@ -1,13 +1,18 @@
+/**
+ * 应用入口：挂载 React 根节点并组装全局 Provider。
+ * 层级：QueryClientProvider（服务端状态）→ AuthProvider（登录会话）→ ToastProvider（全局提示）→ RouterProvider。
+ */
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { App as AntApp, ConfigProvider } from 'antd';
+import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import { App } from './App';
 import { AuthProvider } from './auth';
-import { themeConfig } from './theme';
+import { ToastProvider } from './components/Toast';
+import { router } from './router';
 import './styles.css';
 
+// 全局查询默认值：失败重试 1 次、窗口重获焦点不自动重取、5 秒内数据视为新鲜。
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -25,16 +30,12 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <ConfigProvider theme={themeConfig}>
-      <AntApp>
-        <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
-            <AuthProvider>
-              <App />
-            </AuthProvider>
-          </BrowserRouter>
-        </QueryClientProvider>
-      </AntApp>
-    </ConfigProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
+      </AuthProvider>
+    </QueryClientProvider>
   </StrictMode>,
 );

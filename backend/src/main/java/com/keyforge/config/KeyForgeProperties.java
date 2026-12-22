@@ -1,3 +1,6 @@
+/**
+ * KeyForge 应用配置属性绑定模型。
+ */
 package com.keyforge.config;
 
 import java.time.Duration;

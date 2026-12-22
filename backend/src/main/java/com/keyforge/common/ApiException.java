@@ -1,3 +1,6 @@
+/**
+ * 业务异常，封装业务错误码与可选错误详情。
+ */
 package com.keyforge.common;
 
 import java.util.Map;

@@ -1,53 +1,19 @@
-# KeyForge 前端原型
+# KeyForge 历史静态原型（已归档）
 
-静态可点击原型，用于在编码前确认页面流、字段、角色边界与状态。**不连接后端，不产生真实密钥**。
+> 本目录是项目早期用于讨论页面流与角色边界的静态 HTML/CSS/JS 原型（`index.html`、`styles.css`、`app.js`、`screenshot-*.png`）。**不连接后端、不产生真实密钥，且角色边界/字段/页面已与当前实现不一致**。当前控制台实现与契约以 `frontend/src`、`docs/08`、`docs/09`、`docs/02` 为准；不要把本目录的演示逻辑当作交付行为。
 
-## 打开
+仍可作为历史资料打开：
 
 ```bash
 cd prototype
 python3 -m http.server 4173
-# 浏览器打开 http://127.0.0.1:4173
+# http://127.0.0.1:4173
 ```
 
-或直接打开 `prototype/index.html`（无构建、无外部依赖）。
+## 历史原型当时演示的内容（不代表当前系统）
 
-## 演示账号
+- 三张角色卡片与角色切换器；当时演示的 ADMIN/USER/AUDITOR 页面边界与当前后端权限模型不同（例如当时原型限制 ADMIN 无密码运算入口，而当前后端允许 ADMIN 代操作并记 L3 审计）。
+- 假数据：创建 SM4/SM2 密钥、轮换/回滚/吊销/销毁、假 `KFEN` 信封加解密、签名/验签、审计筛选与假链校验、用户创建、角色切换裁剪菜单。
+- 所有这些数据、哈希、签名、信封均为假数据；不包含真实登录、Sa-Token、应用凭证接入、配额/限流、数据库、真实密码运算或审计链（当前实现也没有审计链校验，见 `docs/05`）。
 
-登录页三张卡片即三种角色；进入后右上角可随时切换：
-
-| 角色 | 可见页面 | 关键约束 |
-| --- | --- | --- |
-| ADMIN | 概览、密钥、用户 | 可创建/轮换/激活/吊销/销毁；无密码运算入口；不可读审计 |
-| USER | 概览、密钥（只读）、运算台 | 仅被 ACL 授权的密钥；可加解密/签名验签 |
-| AUDITOR | 概览、密钥（只读）、审计 | 只读元数据与审计；可执行链校验 |
-
-## 已实现的原型交互
-
-- 创建 SM4/SM2 密钥（内存数据，自动授予 `app-archive`）。
-- 轮换版本、激活旧版本、吊销、输入名称确认销毁。
-- 加密生成假 `KFEN` 信封；解密校验前缀；签名/验签模拟。
-- 审计查询筛选、链校验结果、检查点。
-- 用户创建、角色切换、退出。
-- 角色切换会实时裁剪菜单、按钮与页面访问。
-
-## 边界
-
-- 所有数据、哈希、签名、信封均为假数据。
-- 不包含真实登录、Sa-Token、SM2/SM3/SM4 运算、配额/限流、数据库。
-- 页面字段与 API 契约以 `docs/02` 为准；原型只用于评审，不作为交付系统。
-
-评审要点见 `docs/08-前端原型说明.md`。
-
-## 深链（便于评审/截图）
-
-```text
-?role=ADMIN&view=keys
-?role=ADMIN&view=key-detail
-?role=USER&view=crypto
-?role=AUDITOR&view=audit
-```
-
-## 截图
-
-`screenshot-login.png`、`screenshot-dashboard.png`、`screenshot-keys.png`、`screenshot-key-detail.png`、`screenshot-crypto.png`、`screenshot-audit.png` 均由 Chrome headless 实际渲染。
+当前系统请直接查看 `README.md` 与 `frontend/`：启动后端与 Vite 后打开 `http://127.0.0.1:5173/`。

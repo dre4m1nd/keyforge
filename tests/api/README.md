@@ -1,12 +1,8 @@
-# KeyForge API tests
+# KeyForge API 测试说明
 
-## Smoke（v0.4 模型）
+## Smoke（`smoke.test.js`）
 
-覆盖：注册与重复注册、三角色登录、算法白名单、用户自建密钥、SM4 加解密、
-轮换后旧信封仍可解、版本回溯、SM2 签名验签、封禁踢会话并冻结密钥、解封恢复、
-管理员代操作（L3 审计）、用户日志范围、审计员越权拒绝、密钥配额耗尽、
-限流 429 + `Retry-After`、算法关闭全停用、管理员不能封禁管理员、
-管理员创建审计员并强制首次改密。
+使用 Node 内置 test runner + 真实 HTTP + 真实 PostgreSQL。默认需已有可登录 admin（通过 `KEYFORGE_ADMIN_PASSWORD` 提供当前口令；若首次启动被要求改密，设置 `KEYFORGE_ADMIN_NEW_PASSWORD`）。
 
 ```bash
 export KEYFORGE_BASE_URL=http://127.0.0.1:8080
@@ -17,21 +13,42 @@ export KEYFORGE_AUDITOR_PASSWORD='Auditor!Dev2026'
 scripts/test-api.sh
 ```
 
-测试会注册随机用户、创建随机命名的密钥，并在结束时销毁能销毁的密钥。
+当前 smoke 覆盖：
 
-## 并发脚本
+- 自助注册 USER、重复注册 `KF-1005`；
+- admin 登录与强制改密处理、auditor 登录；
+- 密钥创建（SM4-GCM / SM2）、归属与默认额度；
+- 加密/解密回环（含 AAD）、轮换后旧信封可解、回滚、当前版本加密；
+- SM2 签名/验签；
+- 封禁/解封：旧会话 401、密钥运算冻结 `KF-2010`、解封恢复；
+- 管理员代操作加密（`adminOverride=true`、L3 审计）；
+- 审计查询、USER 可见性（actorId 或 ownerId）、越权单条 404；
+- AUDITOR 写接口 403 `KF-2001`；
+- 密钥配额耗尽 429 `KF-2007`、限流 429 `KF-2008` + `Retry-After`；
+- 算法停用/启用（SM4-GCM）与 `KF-2009`、停用期间管理动作仍可执行；
+- 管理员创建 AUDITOR（首次登录 `KF-1003`）、改密后登录、用户额度、禁止封禁 ADMIN；
+- 销毁确认与销毁后 `KF-2003`；AUDITOR 创建密钥 403。
+
+**尚未纳入 smoke 自动化的范围**：接口接入（应用/凭证/授权/数据面应用凭证调用与吊销）、公钥导出接口、10 次失败登录锁定计时路径、错误签名 `valid=false`。这些当前通过 `README.md`/`docs/04` 记录的手工 curl 验证。
+
+## 并发脚本（`concurrency.js`）
 
 ```bash
-KEYFORGE_ADMIN_PASSWORD='...' node tests/api/concurrency.js
+export KEYFORGE_BASE_URL=http://127.0.0.1:8080
+export KEYFORGE_ADMIN_PASSWORD='...'   # 可选；用于管理员设置额度，否则由用户自行设额度
+node tests/api/concurrency.js
 ```
 
-输出 JSON 报告：1/8/32/64 并发下的吞吐、p50/p95/p99 与状态分布，外加
-“密钥配额 10 次、100 并发”超额检查。默认限流容量 20/秒补 5；若要让配额检查
-不受限流干扰，用以下配置启动后端：
+输出 JSON 报告：`KEYFORGE_LEVELS`（默认 `1,8,32,64`）各并发级别下的总请求数、耗时、吞吐、p50/p95/p99 与状态分布，并执行“密钥额度 10、100 并发”的超卖检查。默认限流容量 20、每秒补 5；若要让配额检查不受限流干扰，用以下配置启动后端：
 
 ```bash
 KEYFORGE_RATE_LIMIT_CAPACITY=100000 KEYFORGE_RATE_LIMIT_REFILL=100000 \
   java -jar backend/target/keyforge-1.0.0-SNAPSHOT.jar
 ```
 
-可用 `KEYFORGE_LEVELS=1,8,32,64`、`KEYFORGE_PER_WORKER=15` 调整负载。
+可用 `KEYFORGE_LEVELS`、`KEYFORGE_PER_WORKER` 调整负载。测试会创建随机 `perf-*` 用户/密钥并在结束时销毁可销毁密钥；审计不删除。
+
+## 其他说明
+
+- 语法检查：`scripts/check-tests.sh`（对 `tests/api/*.js` 执行 `node --check`）。
+- 当前仓库不包含 Testcontainers、Playwright、k6 脚本或 `testdata/` 原始数据目录；测试策略与实际覆盖见 `docs/04` 与 `docs/07`。

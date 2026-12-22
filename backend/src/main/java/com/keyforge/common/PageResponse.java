@@ -1,3 +1,6 @@
+/**
+ * 通用分页响应结构。
+ */
 package com.keyforge.common;
 
 import java.util.List;

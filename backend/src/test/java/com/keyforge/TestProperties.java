@@ -1,3 +1,6 @@
+/**
+ * 单元测试用 KeyForgeProperties 构造工具。
+ */
 package com.keyforge;
 
 import com.keyforge.config.KeyForgeProperties;

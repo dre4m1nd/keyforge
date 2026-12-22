@@ -1,6 +1,9 @@
+/**
+ * 权限拒绝上下文，记录操作主体、资源与错误码，供审计记录使用。
+ */
 package com.keyforge.common;
 
-import com.keyforge.audit.AuditLevel;
+import com.keyforge.pojo.enums.AuditLevel;
 import java.util.Map;
 import java.util.UUID;
 

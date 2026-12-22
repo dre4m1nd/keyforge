@@ -1,3 +1,6 @@
+/**
+ * REST 统一错误响应体。
+ */
 package com.keyforge.common;
 
 import java.util.Map;

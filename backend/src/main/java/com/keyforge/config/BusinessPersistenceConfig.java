@@ -1,3 +1,6 @@
+/**
+ * MyBatis 持久层配置：SqlSessionFactory、Mapper 扫描与 XML 映射位置。
+ */
 package com.keyforge.config;
 
 import com.baomidou.mybatisplus.spring.MybatisSqlSessionFactoryBean;
@@ -10,8 +13,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 
 @Configuration
-@MapperScan(basePackages = {"com.keyforge.auth", "com.keyforge.keymgmt", "com.keyforge.audit", "com.keyforge.algorithm"},
-        sqlSessionFactoryRef = "sqlSessionFactory")
+@MapperScan(basePackages = "com.keyforge.mapper", sqlSessionFactoryRef = "sqlSessionFactory")
 public class BusinessPersistenceConfig {
 
     @Bean(name = "sqlSessionFactory")
@@ -20,7 +22,7 @@ public class BusinessPersistenceConfig {
         MybatisSqlSessionFactoryBean factory = new MybatisSqlSessionFactoryBean();
         factory.setDataSource(dataSource);
         factory.setMapperLocations(new PathMatchingResourcePatternResolver()
-                .getResources("classpath:mapper/keymgmt/*.xml"));
+                .getResources("classpath:mapper/*.xml"));
         com.baomidou.mybatisplus.core.MybatisConfiguration configuration =
                 new com.baomidou.mybatisplus.core.MybatisConfiguration();
         configuration.setMapUnderscoreToCamelCase(true);

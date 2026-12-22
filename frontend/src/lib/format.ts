@@ -1,3 +1,8 @@
+/**
+ * 展示层格式化工具：时间、长哈希截断、字节大小。
+ * 空值统一显示为 “—”，解析失败则原样返回。
+ */
+
 export function formatTime(value: string | null | undefined): string {
   if (!value) {
     return '—';

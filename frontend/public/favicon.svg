@@ -1,0 +1,18 @@
+<svg width="64" height="64" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="kf-brand" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6366F1" />
+      <stop offset="0.55" stop-color="#4F46E5" />
+      <stop offset="1" stop-color="#06B6D4" />
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="14" fill="url(#kf-brand)" />
+  <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="13.25" stroke="white" stroke-opacity="0.24" stroke-width="1.5" />
+  <g stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="17" cy="27" r="6.6" />
+    <path d="M23.6 27H39" />
+    <path d="M31 27v5.2" />
+    <path d="M37 27v4.2" />
+  </g>
+  <path d="M35.5 8.8l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" fill="#fff" />
+</svg>

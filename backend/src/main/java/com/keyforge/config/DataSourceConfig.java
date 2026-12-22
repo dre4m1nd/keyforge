@@ -1,3 +1,6 @@
+/**
+ * 数据源、事务管理器与 Flyway 数据库迁移配置。
+ */
 package com.keyforge.config;
 
 import com.zaxxer.hikari.HikariConfig;
@@ -6,12 +9,17 @@ import org.flywaydb.core.Flyway;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.Ordered;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 @Configuration
 @EnableConfigurationProperties(KeyForgeProperties.class)
+@EnableAspectJAutoProxy(proxyTargetClass = true)
+@EnableTransactionManagement(order = Ordered.LOWEST_PRECEDENCE - 100)
 public class DataSourceConfig {
 
     @Bean

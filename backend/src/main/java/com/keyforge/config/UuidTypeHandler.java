@@ -1,3 +1,6 @@
+/**
+ * MyBatis PostgreSQL UUID 类型处理器。
+ */
 package com.keyforge.config;
 
 import java.sql.CallableStatement;

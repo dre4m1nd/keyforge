@@ -1,3 +1,6 @@
+/**
+ * 当前请求的 requestId 与客户端 IP 上下文。
+ */
 package com.keyforge.common;
 
 import java.util.UUID;

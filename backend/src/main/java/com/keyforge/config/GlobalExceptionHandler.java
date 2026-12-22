@@ -1,13 +1,16 @@
+/**
+ * REST 全局异常处理器，将业务、参数与系统异常转换为统一错误响应。
+ */
 package com.keyforge.config;
 
 import com.keyforge.common.ApiException;
 import com.keyforge.common.ApiProblem;
-import com.keyforge.audit.AuditLevel;
-import com.keyforge.audit.AuditService;
-import com.keyforge.auth.ActorProvider;
+import com.keyforge.pojo.enums.AuditLevel;
+import com.keyforge.service.AuditService;
+import com.keyforge.security.ActorProvider;
 import com.keyforge.common.DeniedException;
 import com.keyforge.common.ErrorCode;
-import com.keyforge.crypto.RateLimitException;
+import com.keyforge.common.RateLimitException;
 import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.exception.NotPermissionException;
 import cn.dev33.satoken.exception.NotRoleException;

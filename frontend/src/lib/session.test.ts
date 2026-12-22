@@ -1,3 +1,4 @@
+// 会话存储测试：token 只写入 sessionStorage 与内存（不写 localStorage），登出后双清。
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { User } from '../api/types';
 import { clearSession, getSession, getToken, setSession } from './session';
@@ -8,6 +9,10 @@ const user: User = {
   role: 'ADMIN',
   state: 'ACTIVE',
   mustChangePassword: false,
+  quotaLimit: 1000,
+  quotaUsed: 0,
+  bannedAt: null,
+  banReason: null,
   createdAt: '2026-12-10T00:00:00Z',
 };
 

@@ -15,15 +15,17 @@
     "format": "biome format --write src vite.config.ts"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-query": "5.108.7",
-    "antd": "6.7.3",
+    "@tanstack/react-router": "^1.171.0",
     "axios": "1.22.0",
+    "daisyui": "^5.8.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "react-router-dom": "7.18.7"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",
@@ -32,6 +34,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "jsdom": "31.0.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "7.0.2",
     "vite": "8.4.2",
     "vitest": "5.1.2"

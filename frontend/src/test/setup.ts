@@ -1,3 +1,8 @@
+/**
+ * Vitest 全局测试环境（jsdom）初始化：
+ * 注入 jest-dom 断言，并为 Tailwind/DaisyUI 组件依赖的浏览器 API 提供桩实现。
+ */
+
 import '@testing-library/jest-dom/vitest';
 import { vi } from 'vitest';
 

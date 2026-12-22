@@ -1,3 +1,4 @@
+// 错误映射测试：KF 错误码中文文案、KF-1003 强制改密判定、axios 异常转 ApiError。
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ApiError, errorText, isForcedPasswordChange, toApiError } from './errors';
 import type { Problem, User } from './types';
@@ -8,6 +9,10 @@ const forcedUser: User = {
   role: 'USER',
   state: 'ACTIVE',
   mustChangePassword: true,
+  quotaLimit: 1000,
+  quotaUsed: 0,
+  bannedAt: null,
+  banReason: null,
   createdAt: '2026-12-10T00:00:00Z',
 };
 

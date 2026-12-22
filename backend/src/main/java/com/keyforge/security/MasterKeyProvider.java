@@ -1,3 +1,6 @@
+/**
+ * 主密钥（MK）读取与派生组件，用于 KEK 包裹与派生。
+ */
 package com.keyforge.security;
 
 import com.keyforge.config.KeyForgeProperties;

@@ -1,3 +1,6 @@
+/**
+ * Servlet 请求 ID 过滤器：生成或透传 X-Request-Id 并填充请求上下文。
+ */
 package com.keyforge.common;
 
 import jakarta.servlet.FilterChain;

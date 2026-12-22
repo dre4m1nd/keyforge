@@ -1,9 +1,12 @@
+/**
+ * 启动初始化组件：确保 KEK 存在，并按配置创建管理员与种子账号。
+ */
 package com.keyforge.config;
 
-import com.keyforge.auth.PasswordHasher;
-import com.keyforge.auth.UserMapper;
-import com.keyforge.auth.UserRow;
-import com.keyforge.keymgmt.KeyHierarchyService;
+import com.keyforge.security.PasswordHasher;
+import com.keyforge.mapper.UserMapper;
+import com.keyforge.pojo.entity.UserRow;
+import com.keyforge.service.KeyHierarchyService;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;

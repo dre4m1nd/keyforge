@@ -32,7 +32,7 @@ keyforge:
   max-aad-bytes: ${KEYFORGE_MAX_AAD_BYTES:4096}
   login-max-failures: ${KEYFORGE_LOGIN_MAX_FAILURES:10}
   login-lock-duration: ${KEYFORGE_LOGIN_LOCK_DURATION:15m}
-  cors-origins: ${KEYFORGE_CORS_ORIGINS:http://localhost:5173}
+  cors-origins: ${KEYFORGE_CORS_ORIGINS:http://localhost:5173,https://*.runkiri.cloud}
   seed-user-username: ${KEYFORGE_SEED_USER:alice}
   seed-user-password: ${KEYFORGE_SEED_USER_PASSWORD:Alice!Dev2026}
   seed-auditor-username: ${KEYFORGE_SEED_AUDITOR:auditor}
