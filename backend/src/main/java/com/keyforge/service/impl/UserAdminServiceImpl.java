@@ -5,15 +5,16 @@ package com.keyforge.service.impl;
 
 import com.keyforge.annotation.AuditLog;
 import com.keyforge.service.UserAdminService;
-import com.keyforge.pojo.enums.AuditLevel;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
 import com.keyforge.security.PasswordHasher;
 import com.keyforge.mapper.UserMapper;
-import com.keyforge.pojo.entity.UserRow;
+import com.keyforge.pojo.entity.UserDO;
 import com.keyforge.pojo.vo.UserVO;
-import com.keyforge.common.ApiException;
-import com.keyforge.common.ErrorCode;
 import com.keyforge.common.PageResponse;
-import com.keyforge.config.KeyForgeProperties;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.config.properties.KeyForgeProperties;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
@@ -40,39 +41,39 @@ public class UserAdminServiceImpl implements UserAdminService {
         this.clock = clock;
     }
 
-    public PageResponse<UserVO> list(String role, String state, int page, int size) {
+    public PageResponse<UserVO> listUsers(String role, String state, int page, int size) {
         int safeSize = Math.max(1, Math.min(size, 200));
         int safePage = Math.max(0, page);
-        long total = userMapper.count(blankToNull(role), blankToNull(state));
-        var items = userMapper.page(blankToNull(role), blankToNull(state), safeSize,
+        long total = userMapper.countUsers(trimToNull(role), trimToNull(state));
+        var items = userMapper.listPage(trimToNull(role), trimToNull(state), safeSize,
                         (long) safePage * safeSize)
                 .stream().map(UserVOMapper::from).toList();
         return new PageResponse<>(items, safePage, safeSize, total);
     }
 
-    @AuditLog(action = "ACCOUNT_CREATE", level = AuditLevel.L2, resourceType = "USER",
+    @AuditLog(action = "ACCOUNT_CREATE", level = AuditLevelEnum.L2, resourceType = "USER",
             resourceId = "#result.id().toString()",
             ownerId = "#result.id()",
             detail = "{'username': #result.username(), 'role': #result.role()}")
     @Transactional
-    public UserVO createStaff(com.keyforge.pojo.request.CreateStaffRequest request) {
+    public UserVO createStaffUser(com.keyforge.pojo.request.CreateStaffRequest request) {
         if (!"AUDITOR".equals(request.role())) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST,
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST,
                     "only AUDITOR accounts can be created here; users self-register");
         }
         if (request.username() == null || !USERNAME.matcher(request.username()).matches()) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST,
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST,
                     "username must be 3-32 characters of letters, digits, dot, dash or underscore");
         }
-        PasswordHasher.validatePolicy(request.username(), request.password());
-        if (userMapper.findByUsername(request.username()) != null) {
-            throw new ApiException(ErrorCode.ACCOUNT_EXISTS);
+        PasswordHasher.validatePasswordPolicy(request.username(), request.password());
+        if (userMapper.getByUsername(request.username()) != null) {
+            throw new ApiException(ErrorCodeEnum.ACCOUNT_EXISTS);
         }
         Instant now = Instant.now(clock);
-        UserRow user = new UserRow();
+        UserDO user = new UserDO();
         user.setId(UUID.randomUUID());
         user.setUsername(request.username());
-        user.setPasswordHash(passwordHasher.hash(request.password()));
+        user.setPasswordHash(passwordHasher.hashPassword(request.password()));
         user.setRole("AUDITOR");
         user.setState("ACTIVE");
         user.setMustChangePassword(true);
@@ -82,75 +83,75 @@ public class UserAdminServiceImpl implements UserAdminService {
         user.setCreatedAt(now);
         user.setUpdatedAt(now);
         try {
-            userMapper.insert(user);
+            userMapper.insertUser(user);
         } catch (DuplicateKeyException e) {
-            throw new ApiException(ErrorCode.ACCOUNT_EXISTS);
+            throw new ApiException(ErrorCodeEnum.ACCOUNT_EXISTS);
         }
         return UserVOMapper.from(user);
     }
 
-    @AuditLog(action = "ACCOUNT_BAN", level = AuditLevel.L3, resourceType = "USER",
+    @AuditLog(action = "ACCOUNT_BAN", level = AuditLevelEnum.L3, resourceType = "USER",
             resourceId = "#p0.toString()",
             ownerId = "#p0",
-            adminOverride = "#audit.override(#actor, #p0)",
+            adminOverride = "#audit.isAdminOverride(#actor, #p0)",
             detail = "{'username': #result.username(), 'reason': #p1.trim()}")
     @Transactional
-    public UserVO ban(UUID userId, String reason) {
+    public UserVO banUser(UUID userId, String reason) {
         if (reason == null || reason.trim().length() < 4 || reason.length() > 200) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST, "reason must be 4-200 characters");
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "reason must be 4-200 characters");
         }
-        UserRow target = requireUser(userId);
+        UserDO target = requireExistingUser(userId);
         if ("ADMIN".equals(target.getRole())) {
-            throw new ApiException(ErrorCode.FORBIDDEN_ROLE, "administrator accounts cannot be banned");
+            throw new ApiException(ErrorCodeEnum.FORBIDDEN_ROLE, "administrator accounts cannot be banned");
         }
         if ("BANNED".equals(target.getState())) {
-            throw new ApiException(ErrorCode.INVALID_STATE);
+            throw new ApiException(ErrorCodeEnum.INVALID_STATE);
         }
         Instant now = Instant.now(clock);
         userMapper.updateBanState(userId, "BANNED", now, reason.trim(), now);
         cn.dev33.satoken.stp.StpUtil.logout(userId.toString());
-        return UserVOMapper.from(userMapper.findById(userId));
+        return UserVOMapper.from(userMapper.getById(userId));
     }
 
-    @AuditLog(action = "ACCOUNT_UNBAN", level = AuditLevel.L3, resourceType = "USER",
+    @AuditLog(action = "ACCOUNT_UNBAN", level = AuditLevelEnum.L3, resourceType = "USER",
             resourceId = "#p0.toString()",
             ownerId = "#p0",
-            adminOverride = "#audit.override(#actor, #p0)",
+            adminOverride = "#audit.isAdminOverride(#actor, #p0)",
             detail = "{'username': #result.username()}")
     @Transactional
-    public UserVO unban(UUID userId) {
-        UserRow target = requireUser(userId);
+    public UserVO unbanUser(UUID userId) {
+        UserDO target = requireExistingUser(userId);
         if (!"BANNED".equals(target.getState())) {
-            throw new ApiException(ErrorCode.INVALID_STATE);
+            throw new ApiException(ErrorCodeEnum.INVALID_STATE);
         }
         userMapper.updateBanState(userId, "ACTIVE", null, null, Instant.now(clock));
-        return UserVOMapper.from(userMapper.findById(userId));
+        return UserVOMapper.from(userMapper.getById(userId));
     }
 
-    @AuditLog(action = "USER_QUOTA_UPDATE", level = AuditLevel.L3, resourceType = "USER",
+    @AuditLog(action = "USER_QUOTA_UPDATE", level = AuditLevelEnum.L3, resourceType = "USER",
             resourceId = "#p0.toString()",
             ownerId = "#p0",
-            adminOverride = "#audit.override(#actor, #p0)",
+            adminOverride = "#audit.isAdminOverride(#actor, #p0)",
             detail = "{'username': #result.username(), 'limit': #p1}")
     @Transactional
-    public UserVO setQuota(UUID userId, long limit) {
-        UserRow target = requireUser(userId);
+    public UserVO updateUserQuota(UUID userId, long limit) {
+        UserDO target = requireExistingUser(userId);
         if ("ADMIN".equals(target.getRole())) {
-            throw new ApiException(ErrorCode.FORBIDDEN_ROLE, "administrator quota cannot be changed");
+            throw new ApiException(ErrorCodeEnum.FORBIDDEN_ROLE, "administrator quota cannot be changed");
         }
         userMapper.updateQuotaLimit(userId, limit, Instant.now(clock));
-        return UserVOMapper.from(userMapper.findById(userId));
+        return UserVOMapper.from(userMapper.getById(userId));
     }
 
-    private UserRow requireUser(UUID userId) {
-        UserRow target = userMapper.findById(userId);
+    private UserDO requireExistingUser(UUID userId) {
+        UserDO target = userMapper.getById(userId);
         if (target == null) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
         return target;
     }
 
-    private static String blankToNull(String value) {
+    private static String trimToNull(String value) {
         return value == null || value.isBlank() ? null : value;
     }
 }

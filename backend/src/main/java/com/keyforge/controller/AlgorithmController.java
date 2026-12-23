@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequestMapping("/api/v1")
 public class AlgorithmController {
 
     private final AlgorithmPolicyService service;
@@ -24,15 +26,15 @@ public class AlgorithmController {
         this.service = service;
     }
 
-    @GetMapping({"/api/v1/algorithms", "/algorithms"})
-    public List<AlgorithmVO> list() {
-        return service.list();
+    @GetMapping("/algorithms")
+    public List<AlgorithmVO> listAlgorithms() {
+        return service.listAlgorithms();
     }
 
-    @PutMapping({"/api/v1/admin/algorithms/{algorithm}", "/admin/algorithms/{algorithm}"})
+    @PutMapping("/admin/algorithms/{algorithm}")
     @SaCheckRole("ADMIN")
-    public AlgorithmVO update(@PathVariable String algorithm,
+    public AlgorithmVO updateAlgorithmPolicy(@PathVariable String algorithm,
                                 @Valid @RequestBody UpdateAlgorithmRequest request) {
-        return service.update(algorithm, request.enabled(), request.reason());
+        return service.updateAlgorithmPolicy(algorithm, request.enabled(), request.reason());
     }
 }

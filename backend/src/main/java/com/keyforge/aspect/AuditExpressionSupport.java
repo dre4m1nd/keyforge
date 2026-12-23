@@ -8,9 +8,9 @@ import com.keyforge.mapper.AppCredentialMapper;
 import com.keyforge.mapper.AppGrantMapper;
 import com.keyforge.mapper.AppMapper;
 import com.keyforge.mapper.KeyMapper;
-import com.keyforge.pojo.entity.AppCredentialRow;
-import com.keyforge.pojo.entity.AppRow;
-import com.keyforge.pojo.entity.KeyRow;
+import com.keyforge.pojo.entity.AppCredentialDO;
+import com.keyforge.pojo.entity.AppDO;
+import com.keyforge.pojo.entity.KeyDO;
 import com.keyforge.pojo.vo.UserVO;
 import java.util.Arrays;
 import java.util.Base64;
@@ -34,51 +34,51 @@ public class AuditExpressionSupport {
         this.credentialMapper = credentialMapper;
     }
 
-    public UUID keyOwner(UUID keyId) {
+    public UUID findKeyOwnerId(UUID keyId) {
         if (keyId == null) {
             return null;
         }
-        KeyRow key = keyMapper.findById(keyId);
+        KeyDO key = keyMapper.getById(keyId);
         return key == null ? null : key.getOwnerId();
     }
 
-    public UUID appOwner(UUID appId) {
+    public UUID findAppOwnerId(UUID appId) {
         if (appId == null) {
             return null;
         }
-        AppRow app = appMapper.findById(appId);
+        AppDO app = appMapper.getById(appId);
         return app == null ? null : app.getOwnerId();
     }
 
-    public boolean override(Actor actor, UUID ownerId) {
+    public boolean isAdminOverride(Actor actor, UUID ownerId) {
         return actor != null && "ADMIN".equals(actor.role()) && ownerId != null
                 && !ownerId.equals(actor.id());
     }
 
-    public Actor userActor(UserVO user) {
+    public Actor toUserActor(UserVO user) {
         return user == null ? null : new Actor(user.id(), user.username(), user.role());
     }
 
-    public List<String> permissions(UUID appId, UUID keyId) {
-        String value = grantMapper.findPermissions(appId, keyId);
+    public List<String> findAppGrantPermissions(UUID appId, UUID keyId) {
+        String value = grantMapper.getPermissions(appId, keyId);
         if (value == null || value.isBlank()) {
             return List.of();
         }
         return Arrays.stream(value.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
     }
 
-    public boolean appNotRevoked(UUID appId) {
-        AppRow app = appMapper.findById(appId);
+    public boolean isAppNotRevoked(UUID appId) {
+        AppDO app = appMapper.getById(appId);
         return app != null && !"REVOKED".equals(app.getState());
     }
 
-    public boolean credentialActive(UUID appId, UUID credentialId) {
-        AppCredentialRow credential = credentialMapper.findById(credentialId);
+    public boolean isCredentialActive(UUID appId, UUID credentialId) {
+        AppCredentialDO credential = credentialMapper.getById(credentialId);
         return credential != null && appId != null && appId.equals(credential.getAppId())
                 && "ACTIVE".equals(credential.getState());
     }
 
-    public int base64Bytes(String value) {
+    public int getBase64DecodedLength(String value) {
         if (value == null) {
             return 0;
         }

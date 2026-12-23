@@ -5,16 +5,18 @@ package com.keyforge.common;
 
 import java.util.Map;
 
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+
 public record ApiProblem(String type, String title, int status, String code, String detail, String requestId) {
 
-    public static ApiProblem of(ErrorCode errorCode, String detail) {
+    public static ApiProblem of(ErrorCodeEnum errorCode, String detail) {
         return new ApiProblem(
                 "https://keyforge.local/errors/" + errorCode.code().toLowerCase(),
                 errorCode.httpStatus().getReasonPhrase(),
                 errorCode.httpStatus().value(),
                 errorCode.code(),
                 detail,
-                RequestContext.requestId());
+                RequestContext.getRequestId());
     }
 
     public Map<String, Object> withExtra(Map<String, Object> extra) {

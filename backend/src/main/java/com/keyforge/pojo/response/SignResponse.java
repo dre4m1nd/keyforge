@@ -3,7 +3,7 @@
  */
 package com.keyforge.pojo.response;
 
-import com.keyforge.pojo.meta.SignMeta;
+import com.keyforge.pojo.meta.SignMetadata;
 
-public record SignResponse(String signature, SignMeta meta) {
+public record SignResponse(String signature, SignMetadata meta) {
 }

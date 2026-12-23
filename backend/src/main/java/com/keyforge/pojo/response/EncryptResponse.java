@@ -3,7 +3,7 @@
  */
 package com.keyforge.pojo.response;
 
-import com.keyforge.pojo.meta.CryptoMeta;
+import com.keyforge.pojo.meta.CryptoMetadata;
 
-public record EncryptResponse(String envelope, CryptoMeta meta) {
+public record EncryptResponse(String envelope, CryptoMetadata meta) {
 }

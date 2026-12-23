@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping({"/api/v1/auth", "/auth"})
+@RequestMapping("/api/v1/auth")
 public class AuthController {
 
     private final AuthService authService;
@@ -29,24 +29,24 @@ public class AuthController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public UserVO register(@Valid @RequestBody RegisterRequest request) {
-        return authService.register(request);
+    public UserVO registerUser(@Valid @RequestBody RegisterRequest request) {
+        return authService.registerUser(request);
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
-        return authService.login(request.username(), request.password());
+    public LoginResponse loginUser(@Valid @RequestBody LoginRequest request) {
+        return authService.loginUser(request.username(), request.password());
     }
 
     @PostMapping("/change-password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changePassword(@Valid @RequestBody ChangePasswordRequest request) {
-        authService.changePassword(request);
+    public void changeUserPassword(@Valid @RequestBody ChangePasswordRequest request) {
+        authService.changeUserPassword(request);
     }
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logout() {
-        authService.logout();
+    public void logoutUser() {
+        authService.logoutUser();
     }
 }

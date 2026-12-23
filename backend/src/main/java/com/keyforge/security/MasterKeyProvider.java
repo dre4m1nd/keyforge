@@ -3,7 +3,6 @@
  */
 package com.keyforge.security;
 
-import com.keyforge.config.KeyForgeProperties;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -12,6 +11,8 @@ import org.bouncycastle.crypto.digests.SM3Digest;
 import org.bouncycastle.crypto.generators.HKDFBytesGenerator;
 import org.bouncycastle.crypto.params.HKDFParameters;
 import org.springframework.stereotype.Component;
+
+import com.keyforge.config.properties.KeyForgeProperties;
 
 /**
  * Loads the 32-byte master key and derives purpose-specific keys with HKDF-SM3.
@@ -25,20 +26,20 @@ public class MasterKeyProvider {
     private final byte[] auditMacKey;
 
     public MasterKeyProvider(KeyForgeProperties properties) {
-        this.masterKey = readKey(Path.of(properties.masterKeyFile()));
-        this.kekWrapKey = hkdf(masterKey, sm3("keyforge/kek-wrap/salt"), "kek-wrap-v1", 16);
-        this.auditMacKey = hkdf(masterKey, sm3("keyforge/audit/salt"), "audit-mac-v1", 32);
+        this.masterKey = readMasterKey(Path.of(properties.masterKeyFile()));
+        this.kekWrapKey = deriveWithHkdf(masterKey, computeSm3Digest("keyforge/kek-wrap/salt"), "kek-wrap-v1", 16);
+        this.auditMacKey = deriveWithHkdf(masterKey, computeSm3Digest("keyforge/audit/salt"), "audit-mac-v1", 32);
     }
 
-    public byte[] kekWrapKey() {
+    public byte[] getKekWrapKey() {
         return kekWrapKey.clone();
     }
 
-    public byte[] auditMacKey() {
+    public byte[] getAuditMacKey() {
         return auditMacKey.clone();
     }
 
-    private static byte[] readKey(Path path) {
+    private static byte[] readMasterKey(Path path) {
         try {
             byte[] encoded = Files.readAllBytes(path);
             byte[] key;
@@ -57,7 +58,7 @@ public class MasterKeyProvider {
         }
     }
 
-    private static byte[] sm3(String value) {
+    private static byte[] computeSm3Digest(String value) {
         SM3Digest digest = new SM3Digest();
         byte[] input = value.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         digest.update(input, 0, input.length);
@@ -66,7 +67,7 @@ public class MasterKeyProvider {
         return out;
     }
 
-    private static byte[] hkdf(byte[] ikm, byte[] salt, String info, int length) {
+    private static byte[] deriveWithHkdf(byte[] ikm, byte[] salt, String info, int length) {
         HKDFBytesGenerator generator = new HKDFBytesGenerator(new SM3Digest());
         generator.init(new HKDFParameters(ikm, salt, info.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         byte[] out = new byte[length];
@@ -75,7 +76,7 @@ public class MasterKeyProvider {
     }
 
     @jakarta.annotation.PreDestroy
-    void wipe() {
+    void wipeKeys() {
         Arrays.fill(masterKey, (byte) 0);
         Arrays.fill(kekWrapKey, (byte) 0);
         Arrays.fill(auditMacKey, (byte) 0);

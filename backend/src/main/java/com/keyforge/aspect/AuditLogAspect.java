@@ -5,7 +5,7 @@ package com.keyforge.aspect;
 
 import com.keyforge.annotation.AuditLog;
 import com.keyforge.common.Actor;
-import com.keyforge.pojo.enums.AuditLevel;
+import com.keyforge.pojo.enums.AuditLevelEnum;
 import com.keyforge.security.ActorProvider;
 import com.keyforge.service.AuditService;
 import java.util.LinkedHashMap;
@@ -40,39 +40,39 @@ public class AuditLogAspect {
     }
 
     @Around("@annotation(auditLog)")
-    public Object around(ProceedingJoinPoint joinPoint, AuditLog auditLog) throws Throwable {
-        Actor entryActor = currentActorOrNull();
+    public Object aroundAuditLog(ProceedingJoinPoint joinPoint, AuditLog auditLog) throws Throwable {
+        Actor entryActor = getCurrentActorOrNull();
         Object[] args = joinPoint.getArgs();
 
         if (StringUtils.hasText(auditLog.condition())) {
-            StandardEvaluationContext conditionContext = context(entryActor, args, null);
-            if (!Boolean.TRUE.equals(evaluate(conditionContext, auditLog.condition(), Boolean.class))) {
+            StandardEvaluationContext conditionContext = createEvaluationContext(entryActor, args, null);
+            if (!Boolean.TRUE.equals(evaluateExpression(conditionContext, auditLog.condition(), Boolean.class))) {
                 return joinPoint.proceed();
             }
         }
 
         Object result = joinPoint.proceed();
 
-        StandardEvaluationContext postContext = context(entryActor, args, result);
+        StandardEvaluationContext postContext = createEvaluationContext(entryActor, args, result);
         Actor actor = StringUtils.hasText(auditLog.actor())
-                ? evaluate(postContext, auditLog.actor(), Actor.class)
+                ? evaluateExpression(postContext, auditLog.actor(), Actor.class)
                 : entryActor;
         postContext.setVariable("actor", actor);
 
-        String resourceId = evaluateString(postContext, auditLog.resourceId());
-        UUID ownerId = evaluateUuid(postContext, auditLog.ownerId());
+        String resourceId = evaluateStringExpression(postContext, auditLog.resourceId());
+        UUID ownerId = evaluateUuidExpression(postContext, auditLog.ownerId());
         boolean adminOverride = StringUtils.hasText(auditLog.adminOverride())
-                && Boolean.TRUE.equals(evaluate(postContext, auditLog.adminOverride(), Boolean.class));
-        Map<String, Object> detail = evaluateDetail(postContext, auditLog.detail());
-        detail = withAppContext(actor, detail);
+                && Boolean.TRUE.equals(evaluateExpression(postContext, auditLog.adminOverride(), Boolean.class));
+        Map<String, Object> detail = evaluateDetailExpression(postContext, auditLog.detail());
+        detail = enrichAuditDetail(actor, detail);
 
-        AuditLevel level = adminOverride ? AuditLevel.max(auditLog.level(), AuditLevel.L3) : auditLog.level();
-        auditService.record(actor, level, auditLog.action(), auditLog.resourceType(), resourceId, ownerId,
+        AuditLevelEnum level = adminOverride ? AuditLevelEnum.max(auditLog.level(), AuditLevelEnum.L3) : auditLog.level();
+        auditService.recordAuditEvent(actor, level, auditLog.action(), auditLog.resourceType(), resourceId, ownerId,
                 adminOverride, "SUCCESS", null, detail);
         return result;
     }
 
-    private StandardEvaluationContext context(Actor actor, Object[] args, Object result) {
+    private StandardEvaluationContext createEvaluationContext(Actor actor, Object[] args, Object result) {
         StandardEvaluationContext context = new StandardEvaluationContext();
         context.setVariable("audit", expressionSupport);
         context.setVariable("actor", actor);
@@ -83,35 +83,35 @@ public class AuditLogAspect {
         return context;
     }
 
-    private Actor currentActorOrNull() {
+    private Actor getCurrentActorOrNull() {
         try {
-            return actorProvider.current();
+            return actorProvider.getCurrentActor();
         } catch (RuntimeException e) {
             return null;
         }
     }
 
-    private Object evaluate(StandardEvaluationContext context, String expression) {
+    private Object evaluateExpression(StandardEvaluationContext context, String expression) {
         return parser.parseExpression(expression).getValue(context);
     }
 
-    private <T> T evaluate(StandardEvaluationContext context, String expression, Class<T> type) {
+    private <T> T evaluateExpression(StandardEvaluationContext context, String expression, Class<T> type) {
         return parser.parseExpression(expression).getValue(context, type);
     }
 
-    private String evaluateString(StandardEvaluationContext context, String expression) {
+    private String evaluateStringExpression(StandardEvaluationContext context, String expression) {
         if (!StringUtils.hasText(expression)) {
             return null;
         }
-        Object value = evaluate(context, expression);
+        Object value = evaluateExpression(context, expression);
         return value == null ? null : value.toString();
     }
 
-    private UUID evaluateUuid(StandardEvaluationContext context, String expression) {
+    private UUID evaluateUuidExpression(StandardEvaluationContext context, String expression) {
         if (!StringUtils.hasText(expression)) {
             return null;
         }
-        Object value = evaluate(context, expression);
+        Object value = evaluateExpression(context, expression);
         if (value == null) {
             return null;
         }
@@ -119,11 +119,11 @@ public class AuditLogAspect {
     }
 
     @SuppressWarnings("unchecked")
-    private Map<String, Object> evaluateDetail(StandardEvaluationContext context, String expression) {
+    private Map<String, Object> evaluateDetailExpression(StandardEvaluationContext context, String expression) {
         if (!StringUtils.hasText(expression)) {
             return Map.of();
         }
-        Object value = evaluate(context, expression);
+        Object value = evaluateExpression(context, expression);
         if (value == null) {
             return Map.of();
         }
@@ -135,7 +135,7 @@ public class AuditLogAspect {
         return result;
     }
 
-    private static Map<String, Object> withAppContext(Actor actor, Map<String, Object> detail) {
+    private static Map<String, Object> enrichAuditDetail(Actor actor, Map<String, Object> detail) {
         if (actor == null || !actor.isApp()) {
             return detail;
         }

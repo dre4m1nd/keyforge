@@ -15,4 +15,11 @@ build/
 # OS/editor noise
 .DS_Store
 .idea/
+.openidea/
 .vscode/
+
+# local course/report artifacts (not part of source or deployment)
+/docs/
+/design/
+/prototype/
+/*.docx

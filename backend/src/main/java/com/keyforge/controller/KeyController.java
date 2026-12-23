@@ -28,7 +28,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping({"/api/v1/keys", "/keys"})
+@RequestMapping("/api/v1/keys")
 public class KeyController {
 
     private final KeyLifecycleService lifecycleService;
@@ -39,46 +39,46 @@ public class KeyController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public KeyResponse create(@Valid @RequestBody CreateKeyRequest request) {
-        return lifecycleService.create(request);
+    public KeyResponse createKey(@Valid @RequestBody CreateKeyRequest request) {
+        return lifecycleService.createKey(request);
     }
 
     @GetMapping
-    public PageResponse<KeyVO> list(@RequestParam(required = false) String state,
+    public PageResponse<KeyVO> listKeys(@RequestParam(required = false) String state,
                                       @RequestParam(required = false) String type,
                                       @RequestParam(required = false) UUID ownerId,
                                       @RequestParam(defaultValue = "0") int page,
                                       @RequestParam(defaultValue = "20") int size) {
-        return lifecycleService.list(state, type, ownerId, page, size);
+        return lifecycleService.listKeys(state, type, ownerId, page, size);
     }
 
     @GetMapping("/{id}/versions")
-    public List<KeyVersionVO> versions(@PathVariable UUID id) {
-        return lifecycleService.versions(id);
+    public List<KeyVersionVO> listKeyVersions(@PathVariable UUID id) {
+        return lifecycleService.listKeyVersions(id);
     }
 
     @PostMapping("/{id}/rotate")
-    public KeyResponse rotate(@PathVariable UUID id) {
-        return lifecycleService.rotate(id);
+    public KeyResponse rotateKey(@PathVariable UUID id) {
+        return lifecycleService.rotateKey(id);
     }
 
     @PostMapping("/{id}/rollback")
-    public KeyResponse rollback(@PathVariable UUID id, @Valid @RequestBody RollbackRequest request) {
-        return lifecycleService.rollback(id, request.version(), request.reason());
+    public KeyResponse rollbackKey(@PathVariable UUID id, @Valid @RequestBody RollbackRequest request) {
+        return lifecycleService.rollbackKey(id, request.version(), request.reason());
     }
 
     @PostMapping("/{id}/revoke")
-    public KeyResponse revoke(@PathVariable UUID id, @Valid @RequestBody ReasonRequest request) {
-        return lifecycleService.revoke(id, request.reason());
+    public KeyResponse revokeKey(@PathVariable UUID id, @Valid @RequestBody ReasonRequest request) {
+        return lifecycleService.revokeKey(id, request.reason());
     }
 
     @PostMapping("/{id}/destroy")
-    public KeyResponse destroy(@PathVariable UUID id, @Valid @RequestBody DestroyRequest request) {
-        return lifecycleService.destroy(id, request.reason(), request.confirmName());
+    public KeyResponse destroyKey(@PathVariable UUID id, @Valid @RequestBody DestroyRequest request) {
+        return lifecycleService.destroyKey(id, request.reason(), request.confirmName());
     }
 
     @PatchMapping("/{id}/quota")
-    public KeyResponse quota(@PathVariable UUID id, @Valid @RequestBody KeyQuotaRequest request) {
-        return lifecycleService.updateQuota(id, request.limit(), request.cap());
+    public KeyResponse updateKeyQuota(@PathVariable UUID id, @Valid @RequestBody KeyQuotaRequest request) {
+        return lifecycleService.updateKeyQuota(id, request.limit(), request.cap());
     }
 }

@@ -3,8 +3,9 @@
  */
 package com.keyforge.service.impl;
 
-import com.keyforge.common.ApiException;
-import com.keyforge.common.ErrorCode;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -25,26 +26,26 @@ public class EnvelopeCodec {
 
     private final int maxPayloadBytes;
 
-    public EnvelopeCodec(com.keyforge.config.KeyForgeProperties properties) {
+    public EnvelopeCodec(com.keyforge.config.properties.KeyForgeProperties properties) {
         this.maxPayloadBytes = properties.maxPayloadBytes();
         if (java.security.Security.getProvider("BC") == null) {
             java.security.Security.addProvider(new BouncyCastleProvider());
         }
     }
 
-    public record Header(UUID keyId, int keyVersion, byte purpose, byte[] nonce, int ciphertextLength) {
+    public record EnvelopeHeader(UUID keyId, int keyVersion, byte purpose, byte[] nonce, int ciphertextLength) {
     }
 
-    public record Parsed(Header header, byte[] headerBytes, byte[] ciphertext, byte[] tag, byte[] aad,
-                         byte[] raw) {
+    public record ParsedEnvelope(EnvelopeHeader header, byte[] headerBytes, byte[] ciphertext, byte[] tag,
+                                 byte[] associatedData, byte[] raw) {
     }
 
-    public byte[] buildHeader(UUID keyId, int keyVersion, byte[] nonce, int ciphertextLength) {
+    public byte[] buildHeaderBytes(UUID keyId, int keyVersion, byte[] nonce, int ciphertextLength) {
         if (nonce == null || nonce.length != NONCE_LENGTH) {
-            throw new ApiException(ErrorCode.INTERNAL, "nonce length is invalid");
+            throw new ApiException(ErrorCodeEnum.INTERNAL, "nonce length is invalid");
         }
         if (keyVersion < 1 || ciphertextLength < 0 || ciphertextLength > maxPayloadBytes) {
-            throw new ApiException(ErrorCode.PAYLOAD_TOO_LARGE);
+            throw new ApiException(ErrorCodeEnum.PAYLOAD_TOO_LARGE);
         }
         ByteBuffer buffer = ByteBuffer.allocate(HEADER_LENGTH);
         buffer.put("KFEN".getBytes(StandardCharsets.US_ASCII));
@@ -59,34 +60,34 @@ public class EnvelopeCodec {
         return buffer.array();
     }
 
-    public byte[] aad(byte[] headerBytes) {
-        return concat(Arrays.copyOfRange(headerBytes, 0, 27), Arrays.copyOfRange(headerBytes, 39, 43));
+    public byte[] buildAssociatedData(byte[] headerBytes) {
+        return concatBytes(Arrays.copyOfRange(headerBytes, 0, 27), Arrays.copyOfRange(headerBytes, 39, 43));
     }
 
-    public byte[] encode(byte[] headerBytes, byte[] ciphertext, byte[] tag) {
+    public byte[] encodeEnvelope(byte[] headerBytes, byte[] ciphertext, byte[] tag) {
         if (tag.length != TAG_LENGTH) {
-            throw new ApiException(ErrorCode.INTERNAL, "tag length is invalid");
+            throw new ApiException(ErrorCodeEnum.INTERNAL, "tag length is invalid");
         }
         ByteBuffer buffer = ByteBuffer.allocate(headerBytes.length + ciphertext.length + tag.length);
         buffer.put(headerBytes).put(ciphertext).put(tag);
         return buffer.array();
     }
 
-    public Parsed decode(byte[] raw) {
+    public ParsedEnvelope decodeEnvelope(byte[] raw) {
         if (raw == null || raw.length < TOTAL_OVERHEAD) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST, "envelope is truncated");
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "envelope is truncated");
         }
         if (raw[0] != 'K' || raw[1] != 'F' || raw[2] != 'E' || raw[3] != 'N') {
-            throw new ApiException(ErrorCode.INVALID_REQUEST, "envelope magic is invalid");
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "envelope magic is invalid");
         }
         if (raw[4] != FORMAT_VERSION) {
-            throw new ApiException(ErrorCode.UNSUPPORTED, "envelope format version is unsupported");
+            throw new ApiException(ErrorCodeEnum.UNSUPPORTED, "envelope format version is unsupported");
         }
         if (raw[5] != ALG_SM4_GCM_128) {
-            throw new ApiException(ErrorCode.UNSUPPORTED, "envelope algorithm is unsupported");
+            throw new ApiException(ErrorCodeEnum.UNSUPPORTED, "envelope algorithm is unsupported");
         }
         if (raw[26] != PURPOSE_ENCRYPT) {
-            throw new ApiException(ErrorCode.UNSUPPORTED, "envelope purpose is unsupported");
+            throw new ApiException(ErrorCodeEnum.UNSUPPORTED, "envelope purpose is unsupported");
         }
         ByteBuffer buffer = ByteBuffer.wrap(raw);
         byte[] header = Arrays.copyOfRange(raw, 0, HEADER_LENGTH);
@@ -99,22 +100,22 @@ public class EnvelopeCodec {
         buffer.get(nonce);
         int ciphertextLength = buffer.getInt();
         if (keyVersion < 1) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST, "envelope key version is invalid");
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "envelope key version is invalid");
         }
         if (ciphertextLength < 0 || ciphertextLength > maxPayloadBytes) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST, "envelope ciphertext length is invalid");
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "envelope ciphertext length is invalid");
         }
         int expected = HEADER_LENGTH + ciphertextLength + TAG_LENGTH;
         if (raw.length != expected) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST, "envelope length does not match its header");
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "envelope length does not match its header");
         }
         byte[] ciphertext = Arrays.copyOfRange(raw, HEADER_LENGTH, HEADER_LENGTH + ciphertextLength);
         byte[] tag = Arrays.copyOfRange(raw, HEADER_LENGTH + ciphertextLength, raw.length);
-        Header parsedHeader = new Header(new UUID(msb, lsb), keyVersion, raw[26], nonce, ciphertextLength);
-        return new Parsed(parsedHeader, header, ciphertext, tag, aad(header), raw);
+        EnvelopeHeader parsedHeader = new EnvelopeHeader(new UUID(msb, lsb), keyVersion, raw[26], nonce, ciphertextLength);
+        return new ParsedEnvelope(parsedHeader, header, ciphertext, tag, buildAssociatedData(header), raw);
     }
 
-    private static byte[] concat(byte[] left, byte[] right) {
+    private static byte[] concatBytes(byte[] left, byte[] right) {
         byte[] out = new byte[left.length + right.length];
         System.arraycopy(left, 0, out, 0, left.length);
         System.arraycopy(right, 0, out, left.length, right.length);

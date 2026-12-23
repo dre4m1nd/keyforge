@@ -7,8 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.keyforge.common.ApiException;
-import com.keyforge.common.ErrorCode;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
@@ -46,12 +47,12 @@ class CryptoEngineTest {
 
         ApiException wrongAad = assertThrows(ApiException.class, () -> engine.decrypt(dek, nonce,
                 "archive-2".getBytes(StandardCharsets.UTF_8), ciphertext, tag));
-        assertEquals(ErrorCode.INTEGRITY_FAILED, wrongAad.errorCode());
+        assertEquals(ErrorCodeEnum.INTEGRITY_FAILED, wrongAad.errorCode());
 
         byte[] tampered = tag.clone();
         tampered[0] ^= 0x01;
         ApiException badTag = assertThrows(ApiException.class, () -> engine.decrypt(dek, nonce, aad,
                 ciphertext, tampered));
-        assertEquals(ErrorCode.INTEGRITY_FAILED, badTag.errorCode());
+        assertEquals(ErrorCodeEnum.INTEGRITY_FAILED, badTag.errorCode());
     }
 }

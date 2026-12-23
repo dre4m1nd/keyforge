@@ -3,7 +3,7 @@
  */
 package com.keyforge.mapper;
 
-import com.keyforge.pojo.entity.AppCredentialRow;
+import com.keyforge.pojo.entity.AppCredentialDO;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -20,23 +20,23 @@ public interface AppCredentialMapper {
             VALUES (#{id}, #{appId}, #{accessKeyId}, #{secretHash}, #{secretHint}, #{state},
                     #{note}, #{lastUsedAt}, #{createdAt}, #{revokedAt})
             """)
-    int insert(AppCredentialRow row);
+    int insertCredential(AppCredentialDO row);
 
     @Select("SELECT * FROM kms_app_credential WHERE id = #{id}")
-    AppCredentialRow findById(UUID id);
+    AppCredentialDO getById(UUID id);
 
     @Select("SELECT * FROM kms_app_credential WHERE access_key_id = #{accessKeyId}")
-    AppCredentialRow findByAccessKeyId(String accessKeyId);
+    AppCredentialDO getByAccessKeyId(String accessKeyId);
 
     @Select("SELECT * FROM kms_app_credential WHERE app_id = #{appId} ORDER BY created_at DESC, id")
-    List<AppCredentialRow> listByAppId(UUID appId);
+    List<AppCredentialDO> listByAppId(UUID appId);
 
     @Update("""
             UPDATE kms_app_credential
             SET state = 'REVOKED', revoked_at = #{now}
             WHERE id = #{id} AND state = 'ACTIVE'
             """)
-    int revoke(@Param("id") UUID id, @Param("now") Instant now);
+    int revokeCredential(@Param("id") UUID id, @Param("now") Instant now);
 
     @Update("""
             UPDATE kms_app_credential
@@ -50,12 +50,12 @@ public interface AppCredentialMapper {
             SET state = 'REVOKED', revoked_at = #{now}
             WHERE app_id = #{appId} AND state = 'ACTIVE'
             """)
-    int revokeAllForApp(@Param("appId") UUID appId, @Param("now") Instant now);
+    int revokeAllByAppId(@Param("appId") UUID appId, @Param("now") Instant now);
 
     @Update("""
             UPDATE kms_app_credential
             SET last_used_at = #{now}
             WHERE id = #{id} AND (last_used_at IS NULL OR last_used_at < #{threshold})
             """)
-    int touchLastUsed(@Param("id") UUID id, @Param("now") Instant now, @Param("threshold") Instant threshold);
+    int updateLastUsed(@Param("id") UUID id, @Param("now") Instant now, @Param("threshold") Instant threshold);
 }

@@ -4,6 +4,8 @@
 package com.keyforge.config;
 
 import com.baomidou.mybatisplus.spring.MybatisSqlSessionFactoryBean;
+import com.keyforge.config.handler.UuidTypeHandler;
+
 import javax.sql.DataSource;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.annotation.MapperScan;

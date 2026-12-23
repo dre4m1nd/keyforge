@@ -4,10 +4,11 @@
 package com.keyforge.security;
 
 import com.keyforge.common.Actor;
-import com.keyforge.pojo.entity.UserRow;
+import com.keyforge.pojo.entity.UserDO;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
 import com.keyforge.mapper.UserMapper;
-import com.keyforge.common.ApiException;
-import com.keyforge.common.ErrorCode;
+import com.keyforge.common.exception.ApiException;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
@@ -34,37 +35,37 @@ public class ActorProvider {
         REQUEST_ACTOR.remove();
     }
 
-    public Actor current() {
+    public Actor getCurrentActor() {
         Actor appActor = REQUEST_ACTOR.get();
         if (appActor != null) {
             return appActor;
         }
         String loginId = cn.dev33.satoken.stp.StpUtil.getLoginIdAsString();
-        UserRow row = userMapper.findById(UUID.fromString(loginId));
+        UserDO row = userMapper.getById(UUID.fromString(loginId));
         if (row == null) {
-            return Actor.system();
+            return Actor.createSystemActor();
         }
         return new Actor(row.getId(), row.getUsername(), row.getRole());
     }
 
-    public UserRow currentUser() {
+    public UserDO getCurrentUser() {
         if (REQUEST_ACTOR.get() != null) {
-            throw new ApiException(ErrorCode.FORBIDDEN_ROLE,
+            throw new ApiException(ErrorCodeEnum.FORBIDDEN_ROLE,
                     "app credentials cannot access console endpoints");
         }
         String loginId = cn.dev33.satoken.stp.StpUtil.getLoginIdAsString();
-        UserRow row = userMapper.findById(UUID.fromString(loginId));
+        UserDO row = userMapper.getById(UUID.fromString(loginId));
         if (row == null) {
-            throw new ApiException(ErrorCode.INVALID_TOKEN);
+            throw new ApiException(ErrorCodeEnum.INVALID_TOKEN);
         }
         return row;
     }
 
-    public Clock clock() {
+    public Clock getClock() {
         return clock;
     }
 
-    public Instant now() {
+    public Instant getCurrentTime() {
         return Instant.now(clock);
     }
 }

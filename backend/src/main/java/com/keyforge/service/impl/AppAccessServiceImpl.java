@@ -4,16 +4,17 @@
 package com.keyforge.service.impl;
 
 import com.keyforge.service.AppAccessService;
-import com.keyforge.pojo.entity.AppCredentialRow;
-import com.keyforge.pojo.entity.AppRow;
+import com.keyforge.pojo.entity.AppCredentialDO;
+import com.keyforge.pojo.entity.AppDO;
 import com.keyforge.mapper.AppCredentialMapper;
 import com.keyforge.mapper.AppGrantMapper;
 import com.keyforge.mapper.AppMapper;
 import com.keyforge.mapper.UserMapper;
-import com.keyforge.pojo.entity.UserRow;
+import com.keyforge.pojo.entity.UserDO;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
 import com.keyforge.common.Actor;
-import com.keyforge.common.ApiException;
-import com.keyforge.common.ErrorCode;
+import com.keyforge.common.exception.ApiException;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -44,41 +45,41 @@ public class AppAccessServiceImpl implements AppAccessService {
     }
 
     @Transactional
-    public Actor authenticate(String token) {
+    public Actor authenticateApp(String token) {
         if (token == null || !token.startsWith("kf_")) {
-            throw new ApiException(ErrorCode.INVALID_TOKEN);
+            throw new ApiException(ErrorCodeEnum.INVALID_TOKEN);
         }
         String rest = token.substring(3);
         int dot = rest.indexOf('.');
         if (dot <= 0 || dot == rest.length() - 1) {
-            throw new ApiException(ErrorCode.INVALID_TOKEN);
+            throw new ApiException(ErrorCodeEnum.INVALID_TOKEN);
         }
         String accessKeyId = rest.substring(0, dot);
         String secret = rest.substring(dot + 1);
-        AppCredentialRow credential = credentialMapper.findByAccessKeyId(accessKeyId);
+        AppCredentialDO credential = credentialMapper.getByAccessKeyId(accessKeyId);
         if (credential == null || !"ACTIVE".equals(credential.getState())) {
-            throw new ApiException(ErrorCode.INVALID_TOKEN);
+            throw new ApiException(ErrorCodeEnum.INVALID_TOKEN);
         }
-        String expected = secretHash(accessKeyId, secret);
+        String expected = hashSecret(accessKeyId, secret);
         if (!MessageDigest.isEqual(expected.getBytes(StandardCharsets.UTF_8),
                 credential.getSecretHash().getBytes(StandardCharsets.UTF_8))) {
-            throw new ApiException(ErrorCode.INVALID_TOKEN);
+            throw new ApiException(ErrorCodeEnum.INVALID_TOKEN);
         }
-        AppRow app = appMapper.findById(credential.getAppId());
+        AppDO app = appMapper.getById(credential.getAppId());
         if (app == null || !"ACTIVE".equals(app.getState())) {
-            throw new ApiException(ErrorCode.INVALID_TOKEN);
+            throw new ApiException(ErrorCodeEnum.INVALID_TOKEN);
         }
-        UserRow owner = userMapper.findById(app.getOwnerId());
+        UserDO owner = userMapper.getById(app.getOwnerId());
         if (owner == null || !"ACTIVE".equals(owner.getState())) {
-            throw new ApiException(ErrorCode.INVALID_TOKEN);
+            throw new ApiException(ErrorCodeEnum.INVALID_TOKEN);
         }
         Instant now = Instant.now(clock);
-        credentialMapper.touchLastUsed(credential.getId(), now, now.minusSeconds(60));
-        return Actor.app(app.getId(), app.getName(), app.getOwnerId(), credential.getId());
+        credentialMapper.updateLastUsed(credential.getId(), now, now.minusSeconds(60));
+        return Actor.createAppActor(app.getId(), app.getName(), app.getOwnerId(), credential.getId());
     }
 
-    public Set<String> grantPermissions(UUID appId, UUID keyId) {
-        String permissions = grantMapper.findPermissions(appId, keyId);
+    public Set<String> getGrantPermissions(UUID appId, UUID keyId) {
+        String permissions = grantMapper.getPermissions(appId, keyId);
         if (permissions == null || permissions.isBlank()) {
             return Set.of();
         }
@@ -86,7 +87,7 @@ public class AppAccessServiceImpl implements AppAccessService {
                 .collect(Collectors.toSet());
     }
 
-    static String secretHash(String accessKeyId, String secret) {
+    static String hashSecret(String accessKeyId, String secret) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest((accessKeyId + ":" + secret).getBytes(StandardCharsets.UTF_8));

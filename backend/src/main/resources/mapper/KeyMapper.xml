@@ -10,14 +10,14 @@
         </where>
     </sql>
 
-    <select id="pageAll" resultType="com.keyforge.pojo.entity.KeyRow">
+    <select id="listPage" resultType="com.keyforge.pojo.entity.KeyDO">
         SELECT * FROM crypto_key
         <include refid="filters"/>
         ORDER BY created_at DESC, id
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
-    <select id="countAll" resultType="long">
+    <select id="countAllKeys" resultType="long">
         SELECT count(*) FROM crypto_key
         <include refid="filters"/>
     </select>

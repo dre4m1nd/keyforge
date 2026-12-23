@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping({"/api/v1/crypto", "/crypto"})
+@RequestMapping("/api/v1/crypto")
 public class CryptoController {
 
     private final CryptoService cryptoService;
@@ -52,7 +52,7 @@ public class CryptoController {
     }
 
     @GetMapping("/public-keys/{keyId}")
-    public PublicKeyVO publicKey(@PathVariable String keyId) {
-        return cryptoService.publicKey(keyId);
+    public PublicKeyVO getPublicKey(@PathVariable String keyId) {
+        return cryptoService.getPublicKey(keyId);
     }
 }

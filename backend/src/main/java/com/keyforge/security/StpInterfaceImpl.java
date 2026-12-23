@@ -4,7 +4,7 @@
 package com.keyforge.security;
 
 import cn.dev33.satoken.stp.StpInterface;
-import com.keyforge.pojo.entity.UserRow;
+import com.keyforge.pojo.entity.UserDO;
 import com.keyforge.mapper.UserMapper;
 import java.util.List;
 import java.util.UUID;
@@ -26,7 +26,7 @@ public class StpInterfaceImpl implements StpInterface {
 
     @Override
     public List<String> getRoleList(Object loginId, String loginType) {
-        UserRow row = userMapper.findById(UUID.fromString(String.valueOf(loginId)));
+        UserDO row = userMapper.getById(UUID.fromString(String.valueOf(loginId)));
         if (row == null || !"ACTIVE".equals(row.getState())) {
             return List.of();
         }

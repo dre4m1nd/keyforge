@@ -54,7 +54,7 @@ java -jar backend/target/keyforge-1.0.0-SNAPSHOT.jar   # :8080，需 JDK 21；Fl
 
 ## 4. 接口
 
-Base path `/api/v1`；同时保留无前缀别名（如 `/auth/*`、`/keys/*`、`/crypto/*`、`/audit/*`、`/apps/*`）。
+Base path `/api/v1`。
 
 | 方法 | 路径 | 角色 |
 | --- | --- | --- |

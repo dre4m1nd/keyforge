@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping({"/api/v1/apps", "/apps"})
+@RequestMapping("/api/v1/apps")
 public class AppController {
 
     private final AppService appService;
@@ -37,53 +37,53 @@ public class AppController {
     }
 
     @GetMapping
-    public List<AppVO> list() {
-        return appService.list();
+    public List<AppVO> listApps() {
+        return appService.listApps();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public AppVO create(@RequestBody CreateAppRequest request) {
-        return appService.create(request);
+    public AppVO createApp(@RequestBody CreateAppRequest request) {
+        return appService.createApp(request);
     }
 
     @PatchMapping("/{id}")
-    public AppVO update(@PathVariable UUID id, @RequestBody UpdateAppRequest request) {
-        return appService.update(id, request);
+    public AppVO updateApp(@PathVariable UUID id, @RequestBody UpdateAppRequest request) {
+        return appService.updateApp(id, request);
     }
 
     @DeleteMapping("/{id}")
-    public AppVO revoke(@PathVariable UUID id) {
-        return appService.revoke(id);
+    public AppVO revokeApp(@PathVariable UUID id) {
+        return appService.revokeApp(id);
     }
 
     @PostMapping("/{id}/credentials")
     @ResponseStatus(HttpStatus.CREATED)
-    public CredentialSecretResponse createCredential(
+    public CredentialSecretResponse createAppCredential(
             @PathVariable UUID id, @RequestBody(required = false) CreateCredentialRequest request) {
-        return appService.createCredential(id, request);
+        return appService.createAppCredential(id, request);
     }
 
     @PatchMapping("/{id}/credentials/{credentialId}")
-    public CredentialVO updateCredential(
+    public CredentialVO updateAppCredentialNote(
             @PathVariable UUID id, @PathVariable UUID credentialId,
             @RequestBody UpdateCredentialRequest request) {
-        return appService.updateCredentialNote(id, credentialId, request);
+        return appService.updateAppCredentialNote(id, credentialId, request);
     }
 
     @DeleteMapping("/{id}/credentials/{credentialId}")
-    public CredentialVO revokeCredential(@PathVariable UUID id, @PathVariable UUID credentialId) {
-        return appService.revokeCredential(id, credentialId);
+    public CredentialVO revokeAppCredential(@PathVariable UUID id, @PathVariable UUID credentialId) {
+        return appService.revokeAppCredential(id, credentialId);
     }
 
     @PutMapping("/{id}/grants/{keyId}")
-    public AppVO putGrant(@PathVariable UUID id, @PathVariable UUID keyId,
+    public AppVO saveAppGrant(@PathVariable UUID id, @PathVariable UUID keyId,
                             @RequestBody GrantRequest request) {
-        return appService.putGrant(id, keyId, request);
+        return appService.saveAppGrant(id, keyId, request);
     }
 
     @DeleteMapping("/{id}/grants/{keyId}")
-    public AppVO deleteGrant(@PathVariable UUID id, @PathVariable UUID keyId) {
-        return appService.deleteGrant(id, keyId);
+    public AppVO deleteAppGrant(@PathVariable UUID id, @PathVariable UUID keyId) {
+        return appService.deleteAppGrant(id, keyId);
     }
 }

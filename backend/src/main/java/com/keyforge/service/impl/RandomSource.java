@@ -11,13 +11,13 @@ public class RandomSource {
 
     private final SecureRandom random = new SecureRandom();
 
-    public byte[] bytes(int length) {
+    public byte[] nextBytes(int length) {
         byte[] out = new byte[length];
         random.nextBytes(out);
         return out;
     }
 
-    public byte[] nonce12() {
-        return bytes(12);
+    public byte[] nextNonce() {
+        return nextBytes(12);
     }
 }

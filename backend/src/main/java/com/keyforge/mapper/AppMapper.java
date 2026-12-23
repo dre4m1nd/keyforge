@@ -3,7 +3,7 @@
  */
 package com.keyforge.mapper;
 
-import com.keyforge.pojo.entity.AppRow;
+import com.keyforge.pojo.entity.AppDO;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -15,10 +15,10 @@ import org.apache.ibatis.annotations.Update;
 public interface AppMapper {
 
     @Select("SELECT * FROM kms_app WHERE id = #{id}")
-    AppRow findById(UUID id);
+    AppDO getById(UUID id);
 
     @Select("SELECT * FROM kms_app WHERE id = #{id} FOR UPDATE")
-    AppRow lockById(UUID id);
+    AppDO getByIdForUpdate(UUID id);
 
     @Select("""
             <script>
@@ -29,20 +29,20 @@ public interface AppMapper {
             ORDER BY created_at DESC, id
             </script>
             """)
-    List<AppRow> list(@Param("ownerId") UUID ownerId);
+    List<AppDO> listByOwnerId(@Param("ownerId") UUID ownerId);
 
     @Insert("""
             INSERT INTO kms_app (id, owner_id, name, description, state, created_at, updated_at)
             VALUES (#{id}, #{ownerId}, #{name}, #{description}, #{state}, #{createdAt}, #{updatedAt})
             """)
-    int insert(AppRow row);
+    int insertApp(AppDO row);
 
     @Update("""
             UPDATE kms_app
             SET name = #{name}, description = #{description}, state = #{state}, updated_at = #{updatedAt}
             WHERE id = #{id}
             """)
-    int update(AppRow row);
+    int updateApp(AppDO row);
 
     @Update("UPDATE kms_app SET state = #{state}, updated_at = #{updatedAt} WHERE id = #{id}")
     int updateState(@Param("id") UUID id, @Param("state") String state, @Param("updatedAt") Instant updatedAt);

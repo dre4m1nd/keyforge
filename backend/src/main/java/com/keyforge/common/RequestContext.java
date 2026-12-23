@@ -15,21 +15,21 @@ public final class RequestContext {
     private RequestContext() {
     }
 
-    public static void set(String requestId, String clientIp) {
+    public static void setRequestContext(String requestId, String clientIp) {
         CURRENT.set(new Info(requestId, clientIp));
     }
 
-    public static String requestId() {
+    public static String getRequestId() {
         Info info = CURRENT.get();
         return info == null ? UUID.randomUUID().toString() : info.requestId();
     }
 
-    public static String clientIp() {
+    public static String getClientIp() {
         Info info = CURRENT.get();
         return info == null ? "127.0.0.1" : info.clientIp();
     }
 
-    public static void clear() {
+    public static void clearRequestContext() {
         CURRENT.remove();
     }
 }

@@ -11,11 +11,11 @@ public record Actor(UUID id, String username, String role, UUID ownerId, UUID ap
         this(id, username, role, null, null, null);
     }
 
-    public static Actor system() {
+    public static Actor createSystemActor() {
         return new Actor(null, "system", "SYSTEM");
     }
 
-    public static Actor app(UUID appId, String appName, UUID ownerId, UUID credentialId) {
+    public static Actor createAppActor(UUID appId, String appName, UUID ownerId, UUID credentialId) {
         return new Actor(appId, appName, "APP", ownerId, appId, credentialId);
     }
 
@@ -23,7 +23,7 @@ public record Actor(UUID id, String username, String role, UUID ownerId, UUID ap
         return "APP".equals(role);
     }
 
-    public UUID effectiveOwnerId() {
+    public UUID getEffectiveOwnerId() {
         return ownerId != null ? ownerId : id;
     }
 }

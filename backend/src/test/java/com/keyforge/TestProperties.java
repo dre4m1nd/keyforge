@@ -3,9 +3,10 @@
  */
 package com.keyforge;
 
-import com.keyforge.config.KeyForgeProperties;
 import java.time.Duration;
 import java.util.List;
+
+import com.keyforge.config.properties.KeyForgeProperties;
 
 public final class TestProperties {
 

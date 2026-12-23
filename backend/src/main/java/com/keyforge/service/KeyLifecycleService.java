@@ -13,19 +13,19 @@ import java.util.UUID;
 
 public interface KeyLifecycleService {
 
-    KeyResponse create(CreateKeyRequest request);
+    KeyResponse createKey(CreateKeyRequest request);
 
-    PageResponse<KeyVO> list(String state, String type, UUID ownerId, int page, int size);
+    PageResponse<KeyVO> listKeys(String state, String type, UUID ownerId, int page, int size);
 
-    List<KeyVersionVO> versions(UUID keyId);
+    List<KeyVersionVO> listKeyVersions(UUID keyId);
 
-    KeyResponse rotate(UUID keyId);
+    KeyResponse rotateKey(UUID keyId);
 
-    KeyResponse rollback(UUID keyId, int version, String reason);
+    KeyResponse rollbackKey(UUID keyId, int version, String reason);
 
-    KeyResponse revoke(UUID keyId, String reason);
+    KeyResponse revokeKey(UUID keyId, String reason);
 
-    KeyResponse destroy(UUID keyId, String reason, String confirmName);
+    KeyResponse destroyKey(UUID keyId, String reason, String confirmName);
 
-    KeyResponse updateQuota(UUID keyId, Long limit, Long cap);
+    KeyResponse updateKeyQuota(UUID keyId, Long limit, Long cap);
 }

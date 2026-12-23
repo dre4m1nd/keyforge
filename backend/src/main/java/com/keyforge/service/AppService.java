@@ -16,21 +16,21 @@ import java.util.UUID;
 
 public interface AppService {
 
-    List<AppVO> list();
+    List<AppVO> listApps();
 
-    AppVO create(CreateAppRequest request);
+    AppVO createApp(CreateAppRequest request);
 
-    AppVO update(UUID appId, UpdateAppRequest request);
+    AppVO updateApp(UUID appId, UpdateAppRequest request);
 
-    AppVO revoke(UUID appId);
+    AppVO revokeApp(UUID appId);
 
-    CredentialSecretResponse createCredential(UUID appId, CreateCredentialRequest request);
+    CredentialSecretResponse createAppCredential(UUID appId, CreateCredentialRequest request);
 
-    CredentialVO updateCredentialNote(UUID appId, UUID credentialId, UpdateCredentialRequest request);
+    CredentialVO updateAppCredentialNote(UUID appId, UUID credentialId, UpdateCredentialRequest request);
 
-    CredentialVO revokeCredential(UUID appId, UUID credentialId);
+    CredentialVO revokeAppCredential(UUID appId, UUID credentialId);
 
-    AppVO putGrant(UUID appId, UUID keyId, GrantRequest request);
+    AppVO saveAppGrant(UUID appId, UUID keyId, GrantRequest request);
 
-    AppVO deleteGrant(UUID appId, UUID keyId);
+    AppVO deleteAppGrant(UUID appId, UUID keyId);
 }

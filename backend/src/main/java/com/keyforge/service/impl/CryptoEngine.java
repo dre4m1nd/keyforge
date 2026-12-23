@@ -3,8 +3,9 @@
  */
 package com.keyforge.service.impl;
 
-import com.keyforge.common.ApiException;
-import com.keyforge.common.ErrorCode;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+
 import java.math.BigInteger;
 import java.security.MessageDigest;
 import java.security.Security;
@@ -35,19 +36,19 @@ public class CryptoEngine {
     }
 
     public byte[] encrypt(byte[] dek, byte[] nonce, byte[] aad, byte[] plaintext) {
-        requireDek(dek);
+        requireDataEncryptionKey(dek);
         try {
             Cipher cipher = Cipher.getInstance("SM4/GCM/NoPadding", "BC");
             cipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(dek, "SM4"), new GCMParameterSpec(128, nonce));
             cipher.updateAAD(aad);
             return cipher.doFinal(plaintext);
         } catch (Exception e) {
-            throw new ApiException(ErrorCode.INTERNAL, "encryption failed");
+            throw new ApiException(ErrorCodeEnum.INTERNAL, "encryption failed");
         }
     }
 
     public byte[] decrypt(byte[] dek, byte[] nonce, byte[] aad, byte[] ciphertext, byte[] tag) {
-        requireDek(dek);
+        requireDataEncryptionKey(dek);
         byte[] input = new byte[ciphertext.length + tag.length];
         System.arraycopy(ciphertext, 0, input, 0, ciphertext.length);
         System.arraycopy(tag, 0, input, ciphertext.length, tag.length);
@@ -57,7 +58,7 @@ public class CryptoEngine {
             cipher.updateAAD(aad);
             return cipher.doFinal(input);
         } catch (Exception e) {
-            throw new ApiException(ErrorCode.INTEGRITY_FAILED, "envelope integrity check failed");
+            throw new ApiException(ErrorCodeEnum.INTEGRITY_FAILED, "envelope integrity check failed");
         } finally {
             Arrays.fill(input, (byte) 0);
         }
@@ -65,17 +66,17 @@ public class CryptoEngine {
 
     public byte[] sign(byte[] privateScalar, byte[] message) {
         if (privateScalar == null || privateScalar.length != 32) {
-            throw new ApiException(ErrorCode.INTERNAL, "SM2 private key is invalid");
+            throw new ApiException(ErrorCodeEnum.INTERNAL, "SM2 private key is invalid");
         }
         try {
             ECPrivateKeyParameters privateKey = new ECPrivateKeyParameters(
-                    new BigInteger(1, privateScalar), domain());
+                    new BigInteger(1, privateScalar), getCurveDomainParameters());
             SM2Signer signer = new SM2Signer();
-            signer.init(true, new ParametersWithID(privateKey, userId()));
+            signer.init(true, new ParametersWithID(privateKey, getUserId()));
             signer.update(message, 0, message.length);
             return signer.generateSignature();
         } catch (Exception e) {
-            throw new ApiException(ErrorCode.INTERNAL, "signing failed");
+            throw new ApiException(ErrorCodeEnum.INTERNAL, "signing failed");
         }
     }
 
@@ -86,9 +87,9 @@ public class CryptoEngine {
         try {
             X9ECParameters curve = GMNamedCurves.getByName("sm2p256v1");
             ECPoint point = curve.getCurve().decodePoint(publicPoint);
-            ECPublicKeyParameters publicKey = new ECPublicKeyParameters(point, domain());
+            ECPublicKeyParameters publicKey = new ECPublicKeyParameters(point, getCurveDomainParameters());
             SM2Signer signer = new SM2Signer();
-            signer.init(false, new ParametersWithID(publicKey, userId()));
+            signer.init(false, new ParametersWithID(publicKey, getUserId()));
             signer.update(message, 0, message.length);
             return signer.verifySignature(signatureBytes);
         } catch (Exception e) {
@@ -96,27 +97,27 @@ public class CryptoEngine {
         }
     }
 
-    public byte[] sm3(byte[] message) {
+    public byte[] computeSm3Digest(byte[] message) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SM3", "BC");
             return digest.digest(message);
         } catch (Exception e) {
-            throw new ApiException(ErrorCode.INTERNAL, "SM3 is unavailable");
+            throw new ApiException(ErrorCodeEnum.INTERNAL, "SM3 is unavailable");
         }
     }
 
-    private static byte[] userId() {
+    private static byte[] getUserId() {
         return SM2_USER_ID.getBytes(java.nio.charset.StandardCharsets.US_ASCII);
     }
 
-    private static ECDomainParameters domain() {
+    private static ECDomainParameters getCurveDomainParameters() {
         X9ECParameters curve = GMNamedCurves.getByName("sm2p256v1");
         return new ECDomainParameters(curve.getCurve(), curve.getG(), curve.getN(), curve.getH());
     }
 
-    private static void requireDek(byte[] dek) {
+    private static void requireDataEncryptionKey(byte[] dek) {
         if (dek == null || dek.length != 16) {
-            throw new ApiException(ErrorCode.INTERNAL, "data key is invalid");
+            throw new ApiException(ErrorCodeEnum.INTERNAL, "data key is invalid");
         }
     }
 }

@@ -5,8 +5,8 @@ package com.keyforge.service.impl;
 
 import com.keyforge.annotation.AuditLog;
 import com.keyforge.service.AppService;
-import com.keyforge.pojo.entity.AppCredentialRow;
-import com.keyforge.pojo.entity.AppRow;
+import com.keyforge.pojo.entity.AppCredentialDO;
+import com.keyforge.pojo.entity.AppDO;
 import com.keyforge.mapper.AppCredentialMapper;
 import com.keyforge.mapper.AppGrantMapper;
 import com.keyforge.mapper.AppMapper;
@@ -19,17 +19,17 @@ import com.keyforge.pojo.request.GrantRequest;
 import com.keyforge.pojo.vo.GrantVO;
 import com.keyforge.pojo.request.UpdateAppRequest;
 import com.keyforge.pojo.request.UpdateCredentialRequest;
-import com.keyforge.pojo.enums.AuditLevel;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
 import com.keyforge.security.ActorProvider;
 import com.keyforge.mapper.UserMapper;
-import com.keyforge.pojo.entity.UserRow;
+import com.keyforge.pojo.entity.UserDO;
 import com.keyforge.common.Actor;
-import com.keyforge.common.ApiException;
 import com.keyforge.common.Denial;
-import com.keyforge.common.DeniedException;
-import com.keyforge.common.ErrorCode;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.common.exception.DeniedException;
 import com.keyforge.mapper.KeyMapper;
-import com.keyforge.pojo.entity.KeyRow;
+import com.keyforge.pojo.entity.KeyDO;
 import com.keyforge.pojo.response.KeyResponse;
 import java.security.SecureRandom;
 import java.time.Clock;
@@ -70,29 +70,29 @@ public class AppServiceImpl implements AppService {
         this.clock = clock;
     }
 
-    public List<AppVO> list() {
-        Actor actor = actorProvider.current();
+    public List<AppVO> listApps() {
+        Actor actor = actorProvider.getCurrentActor();
         if (!Set.of("USER", "ADMIN", "AUDITOR").contains(actor.role())) {
-            throw new DeniedException(ErrorCode.FORBIDDEN_ROLE, ErrorCode.FORBIDDEN_ROLE.defaultDetail(),
-                    new Denial(actor, AuditLevel.L4, "APP_LIST", "APP", null, null, false,
-                            ErrorCode.FORBIDDEN_ROLE.code(), Map.of()));
+            throw new DeniedException(ErrorCodeEnum.FORBIDDEN_ROLE, ErrorCodeEnum.FORBIDDEN_ROLE.defaultDetail(),
+                    new Denial(actor, AuditLevelEnum.L4, "APP_LIST", "APP", null, null, false,
+                            ErrorCodeEnum.FORBIDDEN_ROLE.code(), Map.of()));
         }
         UUID ownerFilter = "USER".equals(actor.role()) ? actor.id() : null;
-        return appMapper.list(ownerFilter).stream().map(this::toVO).toList();
+        return appMapper.listByOwnerId(ownerFilter).stream().map(this::toAppVO).toList();
     }
 
-    @AuditLog(action = "APP_CREATE", level = AuditLevel.L2, resourceType = "APP",
+    @AuditLog(action = "APP_CREATE", level = AuditLevelEnum.L2, resourceType = "APP",
             resourceId = "#result.id().toString()",
             ownerId = "#result.ownerId()",
             detail = "{'name': #result.name()}")
     @Transactional
-    public AppVO create(CreateAppRequest request) {
-        Actor actor = actorProvider.current();
-        requireUserOrAdmin(actor, "APP_CREATE", null);
-        String name = validateName(request.name());
-        String description = validateDescription(request.description());
+    public AppVO createApp(CreateAppRequest request) {
+        Actor actor = actorProvider.getCurrentActor();
+        requireUserOrAdminRole(actor, "APP_CREATE", null);
+        String name = validateAppName(request.name());
+        String description = validateAppDescription(request.description());
         Instant now = Instant.now(clock);
-        AppRow row = new AppRow();
+        AppDO row = new AppDO();
         row.setId(UUID.randomUUID());
         row.setOwnerId(actor.id());
         row.setName(name);
@@ -101,248 +101,248 @@ public class AppServiceImpl implements AppService {
         row.setCreatedAt(now);
         row.setUpdatedAt(now);
         try {
-            appMapper.insert(row);
+            appMapper.insertApp(row);
         } catch (DuplicateKeyException e) {
-            throw new ApiException(ErrorCode.INVALID_STATE, "app name already exists for this owner");
+            throw new ApiException(ErrorCodeEnum.INVALID_STATE, "app name already exists for this owner");
         }
-        return toVO(row);
+        return toAppVO(row);
     }
 
-    @AuditLog(action = "APP_UPDATE", level = AuditLevel.L2, resourceType = "APP",
+    @AuditLog(action = "APP_UPDATE", level = AuditLevelEnum.L2, resourceType = "APP",
             resourceId = "#result.id().toString()",
             ownerId = "#result.ownerId()",
-            adminOverride = "#audit.override(#actor, #result.ownerId())",
+            adminOverride = "#audit.isAdminOverride(#actor, #result.ownerId())",
             detail = "{'name': #result.name(), 'state': #result.state()}")
     @Transactional
-    public AppVO update(UUID appId, UpdateAppRequest request) {
-        Actor actor = actorProvider.current();
-        AppRow app = appMapper.lockById(appId);
+    public AppVO updateApp(UUID appId, UpdateAppRequest request) {
+        Actor actor = actorProvider.getCurrentActor();
+        AppDO app = appMapper.getByIdForUpdate(appId);
         if (app == null) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
-        boolean override = requireManage(actor, app, "APP_UPDATE");
+        boolean override = requireAppManagePermission(actor, app, "APP_UPDATE");
         if ("REVOKED".equals(app.getState())) {
-            throw new ApiException(ErrorCode.INVALID_STATE, "revoked app cannot be updated");
+            throw new ApiException(ErrorCodeEnum.INVALID_STATE, "revoked app cannot be updated");
         }
-        String name = request.name() == null ? app.getName() : validateName(request.name());
+        String name = request.name() == null ? app.getName() : validateAppName(request.name());
         String description = request.description() == null ? app.getDescription()
-                : validateDescription(request.description());
+                : validateAppDescription(request.description());
         String state = request.state() == null ? app.getState() : request.state();
         if (!Set.of("ACTIVE", "SUSPENDED").contains(state)) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST, "state must be ACTIVE or SUSPENDED");
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "state must be ACTIVE or SUSPENDED");
         }
         app.setName(name);
         app.setDescription(description);
         app.setState(state);
         app.setUpdatedAt(Instant.now(clock));
         try {
-            appMapper.update(app);
+            appMapper.updateApp(app);
         } catch (DuplicateKeyException e) {
-            throw new ApiException(ErrorCode.INVALID_STATE, "app name already exists for this owner");
+            throw new ApiException(ErrorCodeEnum.INVALID_STATE, "app name already exists for this owner");
         }
-        return toVO(app);
+        return toAppVO(app);
     }
 
-    @AuditLog(action = "APP_REVOKE", level = AuditLevel.L3, resourceType = "APP",
+    @AuditLog(action = "APP_REVOKE", level = AuditLevelEnum.L3, resourceType = "APP",
             resourceId = "#result.id().toString()",
             ownerId = "#result.ownerId()",
-            adminOverride = "#audit.override(#actor, #result.ownerId())",
+            adminOverride = "#audit.isAdminOverride(#actor, #result.ownerId())",
             detail = "{'name': #result.name()}",
-            condition = "#audit.appNotRevoked(#p0)")
+            condition = "#audit.isAppNotRevoked(#p0)")
     @Transactional
-    public AppVO revoke(UUID appId) {
-        Actor actor = actorProvider.current();
-        AppRow app = appMapper.lockById(appId);
+    public AppVO revokeApp(UUID appId) {
+        Actor actor = actorProvider.getCurrentActor();
+        AppDO app = appMapper.getByIdForUpdate(appId);
         if (app == null) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
-        boolean override = requireManage(actor, app, "APP_REVOKE");
+        boolean override = requireAppManagePermission(actor, app, "APP_REVOKE");
         if ("REVOKED".equals(app.getState())) {
-            return toVO(app);
+            return toAppVO(app);
         }
         Instant now = Instant.now(clock);
         app.setState("REVOKED");
         app.setUpdatedAt(now);
-        appMapper.update(app);
-        credentialMapper.revokeAllForApp(app.getId(), now);
-        return toVO(app);
+        appMapper.updateApp(app);
+        credentialMapper.revokeAllByAppId(app.getId(), now);
+        return toAppVO(app);
     }
 
-    @AuditLog(action = "APP_CREDENTIAL_CREATE", level = AuditLevel.L2, resourceType = "APP_CREDENTIAL",
+    @AuditLog(action = "APP_CREDENTIAL_CREATE", level = AuditLevelEnum.L2, resourceType = "APP_CREDENTIAL",
             resourceId = "#result.credential().id().toString()",
-            ownerId = "#audit.appOwner(#p0)",
+            ownerId = "#audit.findAppOwnerId(#p0)",
             detail = "{'appId': #p0.toString(), 'accessKeyId': #result.credential().accessKeyId(), "
                     + "'secretHint': #result.credential().secretHint()}")
     @Transactional
-    public CredentialSecretResponse createCredential(UUID appId, CreateCredentialRequest request) {
-        Actor actor = actorProvider.current();
-        AppRow app = appMapper.lockById(appId);
+    public CredentialSecretResponse createAppCredential(UUID appId, CreateCredentialRequest request) {
+        Actor actor = actorProvider.getCurrentActor();
+        AppDO app = appMapper.getByIdForUpdate(appId);
         if (app == null) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
-        requireOwner(actor, app, "APP_CREDENTIAL_CREATE");
+        requireAppOwner(actor, app, "APP_CREDENTIAL_CREATE");
         if (!"ACTIVE".equals(app.getState())) {
-            throw new ApiException(ErrorCode.INVALID_STATE, "app must be ACTIVE to create credentials");
+            throw new ApiException(ErrorCodeEnum.INVALID_STATE, "app must be ACTIVE to create credentials");
         }
         long activeCount = credentialMapper.listByAppId(appId).stream()
                 .filter(row -> "ACTIVE".equals(row.getState())).count();
         if (activeCount >= 2) {
-            throw new ApiException(ErrorCode.INVALID_STATE, "at most 2 active credentials per app");
+            throw new ApiException(ErrorCodeEnum.INVALID_STATE, "at most 2 active credentials per app");
         }
-        String note = validateNote(request == null ? null : request.note());
-        String accessKeyId = "ak_" + randomHex(12);
-        String secret = randomToken(32);
+        String note = validateCredentialNote(request == null ? null : request.note());
+        String accessKeyId = "ak_" + generateRandomHex(12);
+        String secret = generateRandomToken(32);
         String token = "kf_" + accessKeyId + "." + secret;
         Instant now = Instant.now(clock);
-        AppCredentialRow row = new AppCredentialRow();
+        AppCredentialDO row = new AppCredentialDO();
         row.setId(UUID.randomUUID());
         row.setAppId(appId);
         row.setAccessKeyId(accessKeyId);
-        row.setSecretHash(AppAccessServiceImpl.secretHash(accessKeyId, secret));
+        row.setSecretHash(AppAccessServiceImpl.hashSecret(accessKeyId, secret));
         row.setSecretHint(secret.substring(secret.length() - 4));
         row.setState("ACTIVE");
         row.setNote(note);
         row.setCreatedAt(now);
-        credentialMapper.insert(row);
-        return new CredentialSecretResponse(toCredentialVO(row), token);
+        credentialMapper.insertCredential(row);
+        return new CredentialSecretResponse(toAppCredentialVO(row), token);
     }
 
-    @AuditLog(action = "APP_CREDENTIAL_UPDATE", level = AuditLevel.L2, resourceType = "APP_CREDENTIAL",
+    @AuditLog(action = "APP_CREDENTIAL_UPDATE", level = AuditLevelEnum.L2, resourceType = "APP_CREDENTIAL",
             resourceId = "#result.id().toString()",
-            ownerId = "#audit.appOwner(#p0)",
-            adminOverride = "#audit.override(#actor, #audit.appOwner(#p0))",
+            ownerId = "#audit.findAppOwnerId(#p0)",
+            adminOverride = "#audit.isAdminOverride(#actor, #audit.findAppOwnerId(#p0))",
             detail = "{'appId': #p0.toString(), 'accessKeyId': #result.accessKeyId()}")
     @Transactional
-    public CredentialVO updateCredentialNote(UUID appId, UUID credentialId,
+    public CredentialVO updateAppCredentialNote(UUID appId, UUID credentialId,
                                                UpdateCredentialRequest request) {
-        Actor actor = actorProvider.current();
-        AppRow app = appMapper.lockById(appId);
+        Actor actor = actorProvider.getCurrentActor();
+        AppDO app = appMapper.getByIdForUpdate(appId);
         if (app == null) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
-        boolean override = requireManage(actor, app, "APP_CREDENTIAL_UPDATE");
+        boolean override = requireAppManagePermission(actor, app, "APP_CREDENTIAL_UPDATE");
         if ("REVOKED".equals(app.getState())) {
-            throw new ApiException(ErrorCode.INVALID_STATE, "revoked app cannot be updated");
+            throw new ApiException(ErrorCodeEnum.INVALID_STATE, "revoked app cannot be updated");
         }
-        AppCredentialRow row = credentialMapper.findById(credentialId);
+        AppCredentialDO row = credentialMapper.getById(credentialId);
         if (row == null || !appId.equals(row.getAppId())) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
         if (!"ACTIVE".equals(row.getState())) {
-            throw new ApiException(ErrorCode.INVALID_STATE, "revoked credential cannot be updated");
+            throw new ApiException(ErrorCodeEnum.INVALID_STATE, "revoked credential cannot be updated");
         }
-        String note = validateNote(request == null ? null : request.note());
+        String note = validateCredentialNote(request == null ? null : request.note());
         credentialMapper.updateNote(credentialId, note);
         row.setNote(note);
-        return toCredentialVO(row);
+        return toAppCredentialVO(row);
     }
 
-    @AuditLog(action = "APP_CREDENTIAL_REVOKE", level = AuditLevel.L2, resourceType = "APP_CREDENTIAL",
+    @AuditLog(action = "APP_CREDENTIAL_REVOKE", level = AuditLevelEnum.L2, resourceType = "APP_CREDENTIAL",
             resourceId = "#result.id().toString()",
-            ownerId = "#audit.appOwner(#p0)",
-            adminOverride = "#audit.override(#actor, #audit.appOwner(#p0))",
+            ownerId = "#audit.findAppOwnerId(#p0)",
+            adminOverride = "#audit.isAdminOverride(#actor, #audit.findAppOwnerId(#p0))",
             detail = "{'appId': #p0.toString(), 'accessKeyId': #result.accessKeyId()}",
-            condition = "#audit.credentialActive(#p0, #p1)")
+            condition = "#audit.isCredentialActive(#p0, #p1)")
     @Transactional
-    public CredentialVO revokeCredential(UUID appId, UUID credentialId) {
-        Actor actor = actorProvider.current();
-        AppRow app = appMapper.lockById(appId);
+    public CredentialVO revokeAppCredential(UUID appId, UUID credentialId) {
+        Actor actor = actorProvider.getCurrentActor();
+        AppDO app = appMapper.getByIdForUpdate(appId);
         if (app == null) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
-        boolean override = requireManage(actor, app, "APP_CREDENTIAL_REVOKE");
-        AppCredentialRow row = credentialMapper.findById(credentialId);
+        boolean override = requireAppManagePermission(actor, app, "APP_CREDENTIAL_REVOKE");
+        AppCredentialDO row = credentialMapper.getById(credentialId);
         if (row == null || !appId.equals(row.getAppId())) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
         if ("ACTIVE".equals(row.getState())) {
             Instant now = Instant.now(clock);
-            credentialMapper.revoke(credentialId, now);
+            credentialMapper.revokeCredential(credentialId, now);
             row.setState("REVOKED");
             row.setRevokedAt(now);
         }
-        return toCredentialVO(row);
+        return toAppCredentialVO(row);
     }
 
-    @AuditLog(action = "APP_GRANT", level = AuditLevel.L2, resourceType = "APP",
+    @AuditLog(action = "APP_GRANT", level = AuditLevelEnum.L2, resourceType = "APP",
             resourceId = "#result.id().toString()",
             ownerId = "#result.ownerId()",
             detail = "{'appId': #p0.toString(), 'keyId': #p1.toString(), "
-                    + "'permissions': #audit.permissions(#p0, #p1)}")
+                    + "'permissions': #audit.findAppGrantPermissions(#p0, #p1)}")
     @Transactional
-    public AppVO putGrant(UUID appId, UUID keyId, GrantRequest request) {
-        Actor actor = actorProvider.current();
-        AppRow app = appMapper.lockById(appId);
+    public AppVO saveAppGrant(UUID appId, UUID keyId, GrantRequest request) {
+        Actor actor = actorProvider.getCurrentActor();
+        AppDO app = appMapper.getByIdForUpdate(appId);
         if (app == null) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
-        requireOwner(actor, app, "APP_GRANT");
+        requireAppOwner(actor, app, "APP_GRANT");
         if ("REVOKED".equals(app.getState())) {
-            throw new ApiException(ErrorCode.INVALID_STATE, "revoked app cannot be granted keys");
+            throw new ApiException(ErrorCodeEnum.INVALID_STATE, "revoked app cannot be granted keys");
         }
-        KeyRow key = keyMapper.findById(keyId);
+        KeyDO key = keyMapper.getById(keyId);
         if (key == null || !key.getOwnerId().equals(app.getOwnerId())) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
         if (!"ACTIVE".equals(key.getState())) {
-            throw new ApiException(ErrorCode.INVALID_STATE, "key must be ACTIVE to grant");
+            throw new ApiException(ErrorCodeEnum.INVALID_STATE, "key must be ACTIVE to grant");
         }
-        List<String> permissions = validatePermissions(request.permissions(), key);
+        List<String> permissions = validateGrantPermissions(request.permissions(), key);
         Instant now = Instant.now(clock);
-        grantMapper.upsert(appId, keyId, String.join(",", permissions), now);
-        return toVO(app);
+        grantMapper.saveGrant(appId, keyId, String.join(",", permissions), now);
+        return toAppVO(app);
     }
 
-    @AuditLog(action = "APP_GRANT_REVOKE", level = AuditLevel.L2, resourceType = "APP",
+    @AuditLog(action = "APP_GRANT_REVOKE", level = AuditLevelEnum.L2, resourceType = "APP",
             resourceId = "#result.id().toString()",
             ownerId = "#result.ownerId()",
             detail = "{'appId': #p0.toString(), 'keyId': #p1.toString()}")
     @Transactional
-    public AppVO deleteGrant(UUID appId, UUID keyId) {
-        Actor actor = actorProvider.current();
-        AppRow app = appMapper.lockById(appId);
+    public AppVO deleteAppGrant(UUID appId, UUID keyId) {
+        Actor actor = actorProvider.getCurrentActor();
+        AppDO app = appMapper.getByIdForUpdate(appId);
         if (app == null) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
-        requireOwner(actor, app, "APP_GRANT_REVOKE");
-        if (grantMapper.findPermissions(appId, keyId) == null) {
-            throw new ApiException(ErrorCode.NOT_FOUND);
+        requireAppOwner(actor, app, "APP_GRANT_REVOKE");
+        if (grantMapper.getPermissions(appId, keyId) == null) {
+            throw new ApiException(ErrorCodeEnum.NOT_FOUND);
         }
-        grantMapper.delete(appId, keyId);
-        return toVO(app);
+        grantMapper.deleteGrant(appId, keyId);
+        return toAppVO(app);
     }
 
-    private AppVO toVO(AppRow app) {
-        UserRow owner = userMapper.findById(app.getOwnerId());
+    private AppVO toAppVO(AppDO app) {
+        UserDO owner = userMapper.getById(app.getOwnerId());
         List<GrantVO> grants = grantMapper.listByAppId(app.getId()).stream()
                 .map(row -> new GrantVO(row.getKeyId(), row.getKeyName(), row.getKeyAlgorithm(),
-                        parseList(row.getPermissions()), row.getCreatedAt()))
+                        parseCommaSeparatedValues(row.getPermissions()), row.getCreatedAt()))
                 .toList();
         List<CredentialVO> credentials = credentialMapper.listByAppId(app.getId()).stream()
-                .map(AppServiceImpl::toCredentialVO).toList();
+                .map(AppServiceImpl::toAppCredentialVO).toList();
         return new AppVO(app.getId(), app.getOwnerId(), owner == null ? null : owner.getUsername(),
                 app.getName(), app.getDescription(), app.getState(), grants, credentials,
                 app.getCreatedAt(), app.getUpdatedAt());
     }
 
-    private static CredentialVO toCredentialVO(AppCredentialRow row) {
+    private static CredentialVO toAppCredentialVO(AppCredentialDO row) {
         return new CredentialVO(row.getId(), row.getAccessKeyId(), row.getSecretHint(), row.getState(),
                 row.getNote(), row.getLastUsedAt(), row.getCreatedAt(), row.getRevokedAt());
     }
 
-    private static List<String> validatePermissions(List<String> requested, KeyRow key) {
+    private static List<String> validateGrantPermissions(List<String> requested, KeyDO key) {
         if (requested == null || requested.isEmpty()) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST, "permissions must not be empty");
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "permissions must not be empty");
         }
         Set<String> allowedForType = Set.copyOf(KeyResponse.purposes(key.getPurposes()));
         LinkedHashSet<String> normalized = new LinkedHashSet<>();
         for (String permission : requested) {
             String value = permission == null ? "" : permission.trim().toUpperCase();
             if (!ALL_PERMISSIONS.contains(value)) {
-                throw new ApiException(ErrorCode.INVALID_REQUEST, "unknown permission: " + permission);
+                throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "unknown permission: " + permission);
             }
             if (!allowedForType.contains(value)) {
-                throw new ApiException(ErrorCode.INVALID_REQUEST,
+                throw new ApiException(ErrorCodeEnum.INVALID_REQUEST,
                         "permissions must be a subset of key purposes");
             }
             normalized.add(value);
@@ -350,37 +350,37 @@ public class AppServiceImpl implements AppService {
         return new ArrayList<>(normalized);
     }
 
-    private static List<String> parseList(String value) {
+    private static List<String> parseCommaSeparatedValues(String value) {
         if (value == null || value.isBlank()) {
             return List.of();
         }
         return java.util.Arrays.stream(value.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
     }
 
-    private void requireUserOrAdmin(Actor actor, String action, UUID appId) {
+    private void requireUserOrAdminRole(Actor actor, String action, UUID appId) {
         if (!"USER".equals(actor.role()) && !"ADMIN".equals(actor.role())) {
-            throw new DeniedException(ErrorCode.FORBIDDEN_ROLE, ErrorCode.FORBIDDEN_ROLE.defaultDetail(),
-                    new Denial(actor, AuditLevel.L4, action, "APP", appId == null ? null : appId.toString(),
-                            actor.id(), false, ErrorCode.FORBIDDEN_ROLE.code(), Map.of()));
+            throw new DeniedException(ErrorCodeEnum.FORBIDDEN_ROLE, ErrorCodeEnum.FORBIDDEN_ROLE.defaultDetail(),
+                    new Denial(actor, AuditLevelEnum.L4, action, "APP", appId == null ? null : appId.toString(),
+                            actor.id(), false, ErrorCodeEnum.FORBIDDEN_ROLE.code(), Map.of()));
         }
     }
 
-    private void requireOwner(Actor actor, AppRow app, String action) {
+    private void requireAppOwner(Actor actor, AppDO app, String action) {
         if (("ADMIN".equals(actor.role()) || "USER".equals(actor.role()))
                 && app.getOwnerId().equals(actor.id())) {
             return;
         }
         if ("USER".equals(actor.role())) {
-            throw new DeniedException(ErrorCode.NOT_FOUND, ErrorCode.NOT_FOUND.defaultDetail(),
-                    new Denial(actor, AuditLevel.L4, action, "APP", app.getId().toString(),
-                            app.getOwnerId(), false, ErrorCode.NOT_FOUND.code(), Map.of()));
+            throw new DeniedException(ErrorCodeEnum.NOT_FOUND, ErrorCodeEnum.NOT_FOUND.defaultDetail(),
+                    new Denial(actor, AuditLevelEnum.L4, action, "APP", app.getId().toString(),
+                            app.getOwnerId(), false, ErrorCodeEnum.NOT_FOUND.code(), Map.of()));
         }
-        throw new DeniedException(ErrorCode.FORBIDDEN_ROLE, ErrorCode.FORBIDDEN_ROLE.defaultDetail(),
-                new Denial(actor, AuditLevel.L4, action, "APP", app.getId().toString(),
-                        app.getOwnerId(), false, ErrorCode.FORBIDDEN_ROLE.code(), Map.of()));
+        throw new DeniedException(ErrorCodeEnum.FORBIDDEN_ROLE, ErrorCodeEnum.FORBIDDEN_ROLE.defaultDetail(),
+                new Denial(actor, AuditLevelEnum.L4, action, "APP", app.getId().toString(),
+                        app.getOwnerId(), false, ErrorCodeEnum.FORBIDDEN_ROLE.code(), Map.of()));
     }
 
-    private boolean requireManage(Actor actor, AppRow app, String action) {
+    private boolean requireAppManagePermission(Actor actor, AppDO app, String action) {
         if ("ADMIN".equals(actor.role())) {
             return !app.getOwnerId().equals(actor.id());
         }
@@ -388,46 +388,46 @@ public class AppServiceImpl implements AppService {
             return false;
         }
         if ("USER".equals(actor.role())) {
-            throw new DeniedException(ErrorCode.NOT_FOUND, ErrorCode.NOT_FOUND.defaultDetail(),
-                    new Denial(actor, AuditLevel.L4, action, "APP", app.getId().toString(),
-                            app.getOwnerId(), false, ErrorCode.NOT_FOUND.code(), Map.of()));
+            throw new DeniedException(ErrorCodeEnum.NOT_FOUND, ErrorCodeEnum.NOT_FOUND.defaultDetail(),
+                    new Denial(actor, AuditLevelEnum.L4, action, "APP", app.getId().toString(),
+                            app.getOwnerId(), false, ErrorCodeEnum.NOT_FOUND.code(), Map.of()));
         }
-        throw new DeniedException(ErrorCode.FORBIDDEN_ROLE, ErrorCode.FORBIDDEN_ROLE.defaultDetail(),
-                new Denial(actor, AuditLevel.L4, action, "APP", app.getId().toString(),
-                        app.getOwnerId(), false, ErrorCode.FORBIDDEN_ROLE.code(), Map.of()));
+        throw new DeniedException(ErrorCodeEnum.FORBIDDEN_ROLE, ErrorCodeEnum.FORBIDDEN_ROLE.defaultDetail(),
+                new Denial(actor, AuditLevelEnum.L4, action, "APP", app.getId().toString(),
+                        app.getOwnerId(), false, ErrorCodeEnum.FORBIDDEN_ROLE.code(), Map.of()));
     }
 
-    private static String validateName(String value) {
+    private static String validateAppName(String value) {
         String name = value == null ? "" : value.trim();
         if (name.isEmpty() || name.length() > 64) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST, "app name must be 1-64 characters");
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "app name must be 1-64 characters");
         }
         return name;
     }
 
-    private static String validateDescription(String value) {
+    private static String validateAppDescription(String value) {
         if (value == null) {
             return null;
         }
         String description = value.trim();
         if (description.length() > 200) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST, "description must be at most 200 characters");
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "description must be at most 200 characters");
         }
         return description.isEmpty() ? null : description;
     }
 
-    private static String validateNote(String value) {
+    private static String validateCredentialNote(String value) {
         if (value == null) {
             return null;
         }
         String note = value.trim();
         if (note.length() > 200) {
-            throw new ApiException(ErrorCode.INVALID_REQUEST, "credential note must be at most 200 characters");
+            throw new ApiException(ErrorCodeEnum.INVALID_REQUEST, "credential note must be at most 200 characters");
         }
         return note.isEmpty() ? null : note;
     }
 
-    private static String randomHex(int bytes) {
+    private static String generateRandomHex(int bytes) {
         byte[] raw = new byte[bytes];
         RANDOM.nextBytes(raw);
         StringBuilder out = new StringBuilder(bytes * 2);
@@ -438,7 +438,7 @@ public class AppServiceImpl implements AppService {
         return out.toString();
     }
 
-    private static String randomToken(int bytes) {
+    private static String generateRandomToken(int bytes) {
         byte[] raw = new byte[bytes];
         RANDOM.nextBytes(raw);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(raw);

@@ -3,17 +3,18 @@
  */
 package com.keyforge.service.impl;
 
-import com.keyforge.config.KeyForgeProperties;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
+
+import com.keyforge.config.properties.KeyForgeProperties;
 
 @Component
 public class RateLimiter {
 
-    private record Bucket(double tokens, long lastRefillNanos) {
+    private record TokenBucket(double tokens, long lastRefillNanos) {
     }
 
-    private final ConcurrentHashMap<String, Bucket> buckets = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, TokenBucket> buckets = new ConcurrentHashMap<>();
     private final double capacity;
     private final double refillPerSecond;
 
@@ -25,7 +26,7 @@ public class RateLimiter {
     /**
      * @return 0 when allowed, otherwise the number of seconds to wait before retrying
      */
-    public long acquire(String bucketKey) {
+    public long acquireToken(String bucketKey) {
         long now = System.nanoTime();
         long[] retryAfter = {0};
         buckets.compute(bucketKey, (key, current) -> {
@@ -34,10 +35,10 @@ public class RateLimiter {
                     : Math.min(capacity, current.tokens()
                             + (now - current.lastRefillNanos()) / 1_000_000_000.0 * refillPerSecond);
             if (tokens >= 1) {
-                return new Bucket(tokens - 1, now);
+                return new TokenBucket(tokens - 1, now);
             }
             retryAfter[0] = (long) Math.ceil((1 - tokens) / refillPerSecond);
-            return new Bucket(tokens, now);
+            return new TokenBucket(tokens, now);
         });
         return retryAfter[0];
     }

@@ -8,9 +8,9 @@ import java.util.List;
 
 public interface AlgorithmPolicyService {
 
-    List<AlgorithmVO> list();
+    List<AlgorithmVO> listAlgorithms();
 
     boolean isEnabled(String algorithm);
 
-    AlgorithmVO update(String algorithm, boolean enabled, String reason);
+    AlgorithmVO updateAlgorithmPolicy(String algorithm, boolean enabled, String reason);
 }

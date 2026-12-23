@@ -3,12 +3,12 @@
  */
 package com.keyforge.pojo.response;
 
-import com.keyforge.pojo.entity.KeyRow;
+import com.keyforge.pojo.entity.KeyDO;
 import com.keyforge.pojo.vo.KeyVO;
 
 public record KeyResponse(KeyVO key) {
 
-    public static KeyResponse of(KeyRow row, boolean frozen, String frozenReason) {
+    public static KeyResponse of(KeyDO row, boolean frozen, String frozenReason) {
         return new KeyResponse(new KeyVO(row.getId(), row.getName(), row.getType(), row.getAlgorithm(),
                 row.getState(), row.getActiveVersion(), purposes(row.getPurposes()), row.getOwnerId(),
                 row.getQuotaLimit(), row.getQuotaCap(), row.getQuotaUsed(), frozen, frozenReason,

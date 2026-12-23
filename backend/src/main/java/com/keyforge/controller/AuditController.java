@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping({"/api/v1/audit", "/audit"})
+@RequestMapping("/api/v1/audit")
 public class AuditController {
 
     private final AuditService auditService;
@@ -29,7 +29,7 @@ public class AuditController {
     }
 
     @GetMapping("/events")
-    public PageResponse<AuditEventVO> events(
+    public PageResponse<AuditEventVO> listAuditEvents(
             @RequestParam(required = false) String severity,
             @RequestParam(required = false) String action,
             @RequestParam(required = false) UUID actorId,
@@ -39,12 +39,12 @@ public class AuditController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return auditService.query(actorProvider.current(), severity, action, actorId, resourceId, outcome,
+        return auditService.listAuditEvents(actorProvider.getCurrentActor(), severity, action, actorId, resourceId, outcome,
                 from, to, page, size);
     }
 
     @GetMapping("/events/{seq}")
-    public AuditEventVO event(@PathVariable long seq) {
-        return auditService.bySeq(actorProvider.current(), seq);
+    public AuditEventVO getAuditEvent(@PathVariable long seq) {
+        return auditService.getAuditEventBySeq(actorProvider.getCurrentActor(), seq);
     }
 }

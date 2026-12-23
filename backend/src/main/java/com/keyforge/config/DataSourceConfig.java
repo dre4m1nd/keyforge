@@ -3,6 +3,7 @@
  */
 package com.keyforge.config;
 
+import com.keyforge.config.properties.KeyForgeProperties;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.flywaydb.core.Flyway;

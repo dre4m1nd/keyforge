@@ -10,11 +10,11 @@ import com.keyforge.pojo.vo.UserVO;
 
 public interface AuthService {
 
-    UserVO register(RegisterRequest request);
+    UserVO registerUser(RegisterRequest request);
 
-    LoginResponse login(String username, String password);
+    LoginResponse loginUser(String username, String password);
 
-    void changePassword(ChangePasswordRequest request);
+    void changeUserPassword(ChangePasswordRequest request);
 
-    void logout();
+    void logoutUser();
 }

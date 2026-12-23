@@ -3,8 +3,10 @@
  */
 package com.keyforge.config;
 
-import com.keyforge.security.DataPlaneAuthInterceptor;
-import com.keyforge.security.MustChangePasswordInterceptor;
+import com.keyforge.config.interceptor.DataPlaneAuthInterceptor;
+import com.keyforge.config.interceptor.MustChangePasswordInterceptor;
+import com.keyforge.config.properties.KeyForgeProperties;
+
 import cn.dev33.satoken.interceptor.SaInterceptor;
 import cn.dev33.satoken.stp.StpUtil;
 import java.util.List;
@@ -32,19 +34,19 @@ public class WebConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
                 .addPathPatterns("/**")
-                .excludePathPatterns("/health", "/error", "/api/v1/auth/login", "/auth/login",
-                        "/api/v1/auth/register", "/auth/register",
-                        "/api/v1/crypto/**", "/crypto/**",
+                .excludePathPatterns("/health", "/error", "/api/v1/auth/login",
+                        "/api/v1/auth/register",
+                        "/api/v1/crypto/**",
                         "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html");
         registry.addInterceptor(mustChangePasswordInterceptor)
                 .addPathPatterns("/**")
-                .excludePathPatterns("/health", "/error", "/api/v1/auth/login", "/auth/login",
-                        "/api/v1/auth/change-password", "/auth/change-password",
-                        "/api/v1/auth/logout", "/auth/logout",
-                        "/api/v1/auth/register", "/auth/register",
-                        "/api/v1/crypto/**", "/crypto/**");
+                .excludePathPatterns("/health", "/error", "/api/v1/auth/login",
+                        "/api/v1/auth/change-password",
+                        "/api/v1/auth/logout",
+                        "/api/v1/auth/register",
+                        "/api/v1/crypto/**");
         registry.addInterceptor(dataPlaneAuthInterceptor)
-                .addPathPatterns("/api/v1/crypto/**", "/crypto/**");
+                .addPathPatterns("/api/v1/crypto/**");
     }
 
     @Override

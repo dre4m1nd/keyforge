@@ -4,8 +4,9 @@
 package com.keyforge.config;
 
 import com.keyforge.security.PasswordHasher;
+import com.keyforge.config.properties.KeyForgeProperties;
 import com.keyforge.mapper.UserMapper;
-import com.keyforge.pojo.entity.UserRow;
+import com.keyforge.pojo.entity.UserDO;
 import com.keyforge.service.KeyHierarchyService;
 import java.time.Clock;
 import java.time.Instant;
@@ -38,36 +39,36 @@ public class StartupInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        keyHierarchyService.ensureKek();
+        keyHierarchyService.ensureKeyEncryptionKey();
         if (userMapper.countByRole("ADMIN") == 0) {
             if (properties.bootstrapAdminPassword() == null || properties.bootstrapAdminPassword().isBlank()) {
                 throw new IllegalStateException("KEYFORGE_BOOTSTRAP_ADMIN_PASSWORD is required for the first startup");
             }
-            PasswordHasher.validatePolicy(properties.bootstrapAdminUsername(),
+            PasswordHasher.validatePasswordPolicy(properties.bootstrapAdminUsername(),
                     properties.bootstrapAdminPassword());
-            create(properties.bootstrapAdminUsername(), properties.bootstrapAdminPassword(), "ADMIN");
+            createUser(properties.bootstrapAdminUsername(), properties.bootstrapAdminPassword(), "ADMIN");
         }
-        seed(properties.seedUserUsername(), properties.seedUserPassword(), "USER");
-        seed(properties.seedAuditorUsername(), properties.seedAuditorPassword(), "AUDITOR");
+        createSeedUser(properties.seedUserUsername(), properties.seedUserPassword(), "USER");
+        createSeedUser(properties.seedAuditorUsername(), properties.seedAuditorPassword(), "AUDITOR");
     }
 
-    private void seed(String username, String password, String role) {
+    private void createSeedUser(String username, String password, String role) {
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
             return;
         }
-        if (userMapper.findByUsername(username) != null) {
+        if (userMapper.getByUsername(username) != null) {
             return;
         }
-        PasswordHasher.validatePolicy(username, password);
-        create(username, password, role);
+        PasswordHasher.validatePasswordPolicy(username, password);
+        createUser(username, password, role);
     }
 
-    private void create(String username, String password, String role) {
+    private void createUser(String username, String password, String role) {
         Instant now = Instant.now(clock);
-        UserRow user = new UserRow();
+        UserDO user = new UserDO();
         user.setId(UUID.randomUUID());
         user.setUsername(username);
-        user.setPasswordHash(passwordHasher.hash(password));
+        user.setPasswordHash(passwordHasher.hashPassword(password));
         user.setRole(role);
         user.setState("ACTIVE");
         user.setMustChangePassword(false);
@@ -76,7 +77,7 @@ public class StartupInitializer implements ApplicationRunner {
         user.setQuotaUsed(0);
         user.setCreatedAt(now);
         user.setUpdatedAt(now);
-        userMapper.insert(user);
+        userMapper.insertUser(user);
         log.info("seed account created username={} role={}", username, role);
     }
 }

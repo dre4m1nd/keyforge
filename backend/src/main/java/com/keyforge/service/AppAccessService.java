@@ -9,7 +9,7 @@ import java.util.UUID;
 
 public interface AppAccessService {
 
-    Actor authenticate(String token);
+    Actor authenticateApp(String token);
 
-    Set<String> grantPermissions(UUID appId, UUID keyId);
+    Set<String> getGrantPermissions(UUID appId, UUID keyId);
 }

@@ -3,7 +3,7 @@
  */
 package com.keyforge.annotation;
 
-import com.keyforge.pojo.enums.AuditLevel;
+import com.keyforge.pojo.enums.AuditLevelEnum;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -21,7 +21,7 @@ public @interface AuditLog {
     /**
      * 基础审计级别；管理员越权操作会至少提升为 L3。
      */
-    AuditLevel level() default AuditLevel.L1;
+    AuditLevelEnum level() default AuditLevelEnum.L1;
 
     /**
      * 审计资源类型，例如 KEY、USER、APP、API。

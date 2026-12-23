@@ -10,13 +10,13 @@ import java.util.UUID;
 
 public interface UserAdminService {
 
-    PageResponse<UserVO> list(String role, String state, int page, int size);
+    PageResponse<UserVO> listUsers(String role, String state, int page, int size);
 
-    UserVO createStaff(CreateStaffRequest request);
+    UserVO createStaffUser(CreateStaffRequest request);
 
-    UserVO ban(UUID userId, String reason);
+    UserVO banUser(UUID userId, String reason);
 
-    UserVO unban(UUID userId);
+    UserVO unbanUser(UUID userId);
 
-    UserVO setQuota(UUID userId, long limit);
+    UserVO updateUserQuota(UUID userId, long limit);
 }

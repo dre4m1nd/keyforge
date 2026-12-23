@@ -23,5 +23,5 @@ public interface CryptoService {
 
     VerifyResponse verify(VerifyRequest request);
 
-    PublicKeyVO publicKey(String keyIdValue);
+    PublicKeyVO getPublicKey(String keyIdValue);
 }

@@ -29,7 +29,7 @@ scripts/test-api.sh
 - 管理员创建 AUDITOR（首次登录 `KF-1003`）、改密后登录、用户额度、禁止封禁 ADMIN；
 - 销毁确认与销毁后 `KF-2003`；AUDITOR 创建密钥 403。
 
-**尚未纳入 smoke 自动化的范围**：接口接入（应用/凭证/授权/数据面应用凭证调用与吊销）、公钥导出接口、10 次失败登录锁定计时路径、错误签名 `valid=false`。这些当前通过 `README.md`/`docs/04` 记录的手工 curl 验证。
+**尚未纳入 smoke 自动化的范围**：接口接入（应用/凭证/授权/数据面应用凭证调用与吊销）、公钥导出接口、10 次失败登录锁定计时路径、错误签名 `valid=false`。这些当前通过 `README.md` 记录的手工 curl 验证。
 
 ## 并发脚本（`concurrency.js`）
 
@@ -51,4 +51,4 @@ KEYFORGE_RATE_LIMIT_CAPACITY=100000 KEYFORGE_RATE_LIMIT_REFILL=100000 \
 ## 其他说明
 
 - 语法检查：`scripts/check-tests.sh`（对 `tests/api/*.js` 执行 `node --check`）。
-- 当前仓库不包含 Testcontainers、Playwright、k6 脚本或 `testdata/` 原始数据目录；测试策略与实际覆盖见 `docs/04` 与 `docs/07`。
+- 当前仓库不包含 Testcontainers、Playwright、k6 脚本或 `testdata/` 原始数据目录。

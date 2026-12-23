@@ -3,7 +3,7 @@
  */
 package com.keyforge.mapper;
 
-import com.keyforge.pojo.entity.KeyVersionRow;
+import com.keyforge.pojo.entity.KeyVersionDO;
 import java.util.List;
 import java.util.UUID;
 import org.apache.ibatis.annotations.Insert;
@@ -14,13 +14,13 @@ import org.apache.ibatis.annotations.Update;
 public interface KeyVersionMapper {
 
     @Select("SELECT * FROM key_version WHERE key_id = #{keyId} AND version = #{version}")
-    KeyVersionRow find(@Param("keyId") UUID keyId, @Param("version") int version);
+    KeyVersionDO getByKeyIdAndVersion(@Param("keyId") UUID keyId, @Param("version") int version);
 
     @Select("SELECT * FROM key_version WHERE key_id = #{keyId} ORDER BY version DESC")
-    List<KeyVersionRow> list(UUID keyId);
+    List<KeyVersionDO> listByKeyId(UUID keyId);
 
     @Select("SELECT COALESCE(max(version), 0) FROM key_version WHERE key_id = #{keyId}")
-    int maxVersion(UUID keyId);
+    int getMaxVersion(UUID keyId);
 
     @Insert("""
             INSERT INTO key_version (key_id, version, wrapped_material, wrap_kek_version,
@@ -28,12 +28,12 @@ public interface KeyVersionMapper {
             VALUES (#{keyId}, #{version}, #{wrappedMaterial}, #{wrapKekVersion}, #{publicMaterial},
                     #{createdAt})
             """)
-    int insert(KeyVersionRow row);
+    int insertKeyVersion(KeyVersionDO row);
 
     @Update("""
             UPDATE key_version
             SET wrapped_material = NULL, public_material = NULL
             WHERE key_id = #{keyId}
             """)
-    int clearMaterials(UUID keyId);
+    int clearKeyMaterials(UUID keyId);
 }

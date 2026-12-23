@@ -16,11 +16,11 @@ public interface KeyHierarchyService {
     int ALG_SM4_GCM_128 = 1;
     int ALG_SM2 = 2;
 
-    int ensureKek();
+    int ensureKeyEncryptionKey();
 
-    GeneratedMaterial generate(String type);
+    GeneratedMaterial generateKeyMaterial(String type);
 
-    WrappedMaterial wrap(UUID keyId, int version, String type, int algId, byte[] material, int kekVersion);
+    WrappedMaterial wrapKeyMaterial(UUID keyId, int version, String type, int algId, byte[] material, int kekVersion);
 
-    byte[] unwrap(UUID keyId, int version, String type, int algId, byte[] blob, int kekVersion);
+    byte[] unwrapKeyMaterial(UUID keyId, int version, String type, int algId, byte[] blob, int kekVersion);
 }

@@ -3,7 +3,7 @@
  */
 package com.keyforge.mapper;
 
-import com.keyforge.pojo.entity.AuditEventRow;
+import com.keyforge.pojo.entity.AuditEventDO;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -15,7 +15,7 @@ import org.apache.ibatis.annotations.Select;
 public interface AuditEventMapper {
 
     @Select("SELECT * FROM audit_event WHERE seq = #{seq}")
-    AuditEventRow findBySeq(long seq);
+    AuditEventDO getBySeq(long seq);
 
     @Select("""
             <script>
@@ -34,7 +34,7 @@ public interface AuditEventMapper {
             LIMIT #{limit} OFFSET #{offset}
             </script>
             """)
-    List<AuditEventRow> query(@Param("viewerId") UUID viewerId, @Param("severity") String severity,
+    List<AuditEventDO> listAuditEvents(@Param("viewerId") UUID viewerId, @Param("severity") String severity,
                               @Param("action") String action, @Param("actorId") UUID actorId,
                               @Param("resourceId") String resourceId, @Param("outcome") String outcome,
                               @Param("from") Instant from, @Param("to") Instant to,
@@ -55,7 +55,7 @@ public interface AuditEventMapper {
             </where>
             </script>
             """)
-    long countQuery(@Param("viewerId") UUID viewerId, @Param("severity") String severity,
+    long countAuditEvents(@Param("viewerId") UUID viewerId, @Param("severity") String severity,
                     @Param("action") String action, @Param("actorId") UUID actorId,
                     @Param("resourceId") String resourceId, @Param("outcome") String outcome,
                     @Param("from") Instant from, @Param("to") Instant to);
@@ -69,5 +69,5 @@ public interface AuditEventMapper {
                     #{errorCode}, #{adminOverride}, #{clientIp}, #{requestId}, #{detailJson})
             """)
     @Options(useGeneratedKeys = true, keyProperty = "seq", keyColumn = "seq")
-    int insert(AuditEventRow row);
+    int insertAuditEvent(AuditEventDO row);
 }

@@ -24,19 +24,19 @@ public class PasswordHasher {
     private final String dummyHash;
 
     public PasswordHasher() {
-        this.dummyHash = hash("dummy-password-for-timing");
+        this.dummyHash = hashPassword("dummy-password-for-timing");
     }
 
-    public String hash(String password) {
+    public String hashPassword(String password) {
         byte[] salt = new byte[SALT_LENGTH];
         random.nextBytes(salt);
-        byte[] hash = generate(password, salt);
+        byte[] hash = deriveHash(password, salt);
         return "$argon2id$v=19$m=" + MEMORY_KIB + ",t=" + ITERATIONS + ",p=" + PARALLELISM + "$"
                 + Base64.getEncoder().withoutPadding().encodeToString(salt) + "$"
                 + Base64.getEncoder().withoutPadding().encodeToString(hash);
     }
 
-    public boolean matches(String password, String encoded) {
+    public boolean matchesPassword(String password, String encoded) {
         if (encoded == null || !encoded.startsWith("$argon2id$")) {
             return false;
         }
@@ -51,7 +51,7 @@ public class PasswordHasher {
             int parallelism = Integer.parseInt(params[2].substring(2));
             byte[] salt = Base64.getDecoder().decode(parts[4]);
             byte[] expected = Base64.getDecoder().decode(parts[5]);
-            byte[] actual = generate(password, salt, memory, iterations, parallelism, expected.length);
+            byte[] actual = deriveHash(password, salt, memory, iterations, parallelism, expected.length);
             boolean equal = MessageDigest.isEqual(expected, actual);
             java.util.Arrays.fill(actual, (byte) 0);
             return equal;
@@ -60,15 +60,15 @@ public class PasswordHasher {
         }
     }
 
-    public void verifyDummy(String password) {
-        matches(password, dummyHash);
+    public void verifyDummyPassword(String password) {
+        matchesPassword(password, dummyHash);
     }
 
-    private static byte[] generate(String password, byte[] salt) {
-        return generate(password, salt, MEMORY_KIB, ITERATIONS, PARALLELISM, HASH_LENGTH);
+    private static byte[] deriveHash(String password, byte[] salt) {
+        return deriveHash(password, salt, MEMORY_KIB, ITERATIONS, PARALLELISM, HASH_LENGTH);
     }
 
-    private static byte[] generate(String password, byte[] salt, int memory, int iterations,
+    private static byte[] deriveHash(String password, byte[] salt, int memory, int iterations,
                                    int parallelism, int length) {
         Argon2Parameters params = new Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
                 .withVersion(Argon2Parameters.ARGON2_VERSION_13)
@@ -84,13 +84,13 @@ public class PasswordHasher {
         return out;
     }
 
-    public static void validatePolicy(String username, String password) {
+    public static void validatePasswordPolicy(String username, String password) {
         if (password == null || password.length() < 10) {
-            throw new com.keyforge.common.ApiException(com.keyforge.common.ErrorCode.INVALID_REQUEST,
+            throw new com.keyforge.common.exception.ApiException(com.keyforge.pojo.enums.ErrorCodeEnum.INVALID_REQUEST,
                     "password must be at least 10 characters");
         }
         if (password.equals(username)) {
-            throw new com.keyforge.common.ApiException(com.keyforge.common.ErrorCode.INVALID_REQUEST,
+            throw new com.keyforge.common.exception.ApiException(com.keyforge.pojo.enums.ErrorCodeEnum.INVALID_REQUEST,
                     "password must differ from username");
         }
         int classes = 0;
@@ -107,11 +107,11 @@ public class PasswordHasher {
             classes++;
         }
         if (classes < 3) {
-            throw new com.keyforge.common.ApiException(com.keyforge.common.ErrorCode.INVALID_REQUEST,
+            throw new com.keyforge.common.exception.ApiException(com.keyforge.pojo.enums.ErrorCodeEnum.INVALID_REQUEST,
                     "password must contain at least three character classes");
         }
         if (password.toLowerCase(Locale.ROOT).contains(" ")) {
-            throw new com.keyforge.common.ApiException(com.keyforge.common.ErrorCode.INVALID_REQUEST,
+            throw new com.keyforge.common.exception.ApiException(com.keyforge.pojo.enums.ErrorCodeEnum.INVALID_REQUEST,
                     "password must not contain spaces");
         }
     }

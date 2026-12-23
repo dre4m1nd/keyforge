@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
 
 const BASE_URL = (process.env.KEYFORGE_BASE_URL ?? 'http://127.0.0.1:8080').replace(/\/+$/, '');
+const API_URL = `${BASE_URL}/api/v1`;
 const ADMIN_PASSWORD = process.env.KEYFORGE_ADMIN_PASSWORD ?? '';
 const LEVELS = (process.env.KEYFORGE_LEVELS ?? '1,8,32,64').split(',').map(Number).filter(Boolean);
 const PER_WORKER = Number(process.env.KEYFORGE_PER_WORKER ?? 15);
 const RUN = randomUUID().slice(0, 8);
 
 async function api(method, path, { token, body } = {}) {
-  const response = await fetch(`${BASE_URL}${path}`, {
+  const response = await fetch(`${API_URL}${path}`, {
     method,
     headers: {
       accept: 'application/json',

@@ -30,14 +30,14 @@ public class RequestIdFilter extends OncePerRequestFilter {
                 ? incoming
                 : UUID.randomUUID().toString();
         String clientIp = request.getRemoteAddr();
-        RequestContext.set(requestId, clientIp);
+        RequestContext.setRequestContext(requestId, clientIp);
         MDC.put("requestId", requestId);
         response.setHeader("X-Request-Id", requestId);
         try {
             chain.doFilter(request, response);
         } finally {
             MDC.remove("requestId");
-            RequestContext.clear();
+            RequestContext.clearRequestContext();
         }
     }
 }

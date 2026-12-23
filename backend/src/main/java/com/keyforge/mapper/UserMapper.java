@@ -3,7 +3,7 @@
  */
 package com.keyforge.mapper;
 
-import com.keyforge.pojo.entity.UserRow;
+import com.keyforge.pojo.entity.UserDO;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -15,10 +15,10 @@ import org.apache.ibatis.annotations.Update;
 public interface UserMapper {
 
     @Select("SELECT * FROM app_user WHERE username = #{username}")
-    UserRow findByUsername(String username);
+    UserDO getByUsername(String username);
 
     @Select("SELECT * FROM app_user WHERE id = #{id}")
-    UserRow findById(UUID id);
+    UserDO getById(UUID id);
 
     @Select("SELECT count(*) FROM app_user WHERE role = #{role}")
     long countByRole(String role);
@@ -31,7 +31,7 @@ public interface UserMapper {
                     #{failedAttempts}, #{lockedUntil}, #{quotaLimit}, #{quotaUsed},
                     #{createdAt}, #{updatedAt})
             """)
-    int insert(UserRow row);
+    int insertUser(UserDO row);
 
     @Update("""
             UPDATE app_user
@@ -40,7 +40,7 @@ public interface UserMapper {
                 updated_at = #{now}
             WHERE id = #{id}
             """)
-    int incrementFailure(@Param("id") UUID id, @Param("threshold") int threshold,
+    int incrementFailedAttempts(@Param("id") UUID id, @Param("threshold") int threshold,
                          @Param("lockUntil") Instant lockUntil, @Param("now") Instant now);
 
     @Update("""
@@ -48,7 +48,7 @@ public interface UserMapper {
             SET failed_attempts = 0, locked_until = NULL, updated_at = #{now}
             WHERE id = #{id}
             """)
-    int resetFailures(@Param("id") UUID id, @Param("now") Instant now);
+    int resetFailedAttempts(@Param("id") UUID id, @Param("now") Instant now);
 
     @Update("""
             UPDATE app_user
@@ -69,7 +69,7 @@ public interface UserMapper {
             LIMIT #{limit} OFFSET #{offset}
             </script>
             """)
-    List<UserRow> page(@Param("role") String role, @Param("state") String state,
+    List<UserDO> listPage(@Param("role") String role, @Param("state") String state,
                        @Param("limit") int limit, @Param("offset") long offset);
 
     @Select("""
@@ -81,7 +81,7 @@ public interface UserMapper {
             </where>
             </script>
             """)
-    long count(@Param("role") String role, @Param("state") String state);
+    long countUsers(@Param("role") String role, @Param("state") String state);
 
     @Update("""
             UPDATE app_user

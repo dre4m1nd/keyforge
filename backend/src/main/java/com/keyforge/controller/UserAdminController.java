@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping({"/api/v1/admin/users", "/admin/users"})
+@RequestMapping("/api/v1/admin/users")
 @SaCheckRole("ADMIN")
 public class UserAdminController {
 
@@ -35,31 +35,31 @@ public class UserAdminController {
     }
 
     @GetMapping
-    public PageResponse<UserVO> list(@RequestParam(required = false) String role,
+    public PageResponse<UserVO> listUsers(@RequestParam(required = false) String role,
                                        @RequestParam(required = false) String state,
                                        @RequestParam(defaultValue = "0") int page,
                                        @RequestParam(defaultValue = "20") int size) {
-        return service.list(role, state, page, size);
+        return service.listUsers(role, state, page, size);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public UserVO create(@Valid @RequestBody CreateStaffRequest request) {
-        return service.createStaff(request);
+    public UserVO createStaffUser(@Valid @RequestBody CreateStaffRequest request) {
+        return service.createStaffUser(request);
     }
 
     @PostMapping("/{id}/ban")
-    public UserVO ban(@PathVariable UUID id, @Valid @RequestBody BanRequest request) {
-        return service.ban(id, request.reason());
+    public UserVO banUser(@PathVariable UUID id, @Valid @RequestBody BanRequest request) {
+        return service.banUser(id, request.reason());
     }
 
     @PostMapping("/{id}/unban")
-    public UserVO unban(@PathVariable UUID id) {
-        return service.unban(id);
+    public UserVO unbanUser(@PathVariable UUID id) {
+        return service.unbanUser(id);
     }
 
     @PatchMapping("/{id}/quota")
-    public UserVO setQuota(@PathVariable UUID id, @Valid @RequestBody UserQuotaRequest request) {
-        return service.setQuota(id, request.limit());
+    public UserVO updateUserQuota(@PathVariable UUID id, @Valid @RequestBody UserQuotaRequest request) {
+        return service.updateUserQuota(id, request.limit());
     }
 }
