@@ -3,9 +3,10 @@
  */
 package com.keyforge.service;
 
-import com.keyforge.common.Actor;
 import java.util.Set;
 import java.util.UUID;
+
+import com.keyforge.common.Actor;
 
 public interface AppAccessService {
 

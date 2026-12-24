@@ -90,6 +90,7 @@ OpenAPI：`http://127.0.0.1:8080/swagger-ui.html`。
 cd backend && ./mvnw test                 # 3 个测试类共 10 个单元测试（口令哈希 / 信封 / 密码引擎）
 cd frontend && npm test                   # 4 个测试文件共 9 个 Vitest/RTL 测试（错误映射/base64/session/登录页）
 KEYFORGE_ADMIN_PASSWORD='...' scripts/test-api.sh   # Node 内置 test runner：tests/api/smoke.test.js
+cd tests/api && KEYFORGE_ADMIN_PASSWORD='...' node --test --test-concurrency=1 security.test.js  # 令牌/越权/锁定/篡改/应用接入
 KEYFORGE_ADMIN_PASSWORD='...' node tests/api/concurrency.js  # 1/8/32/64 并发与配额超卖检查
 ```
 
@@ -99,7 +100,7 @@ KEYFORGE_ADMIN_PASSWORD='...' node tests/api/concurrency.js  # 1/8/32/64 并发�
 KEYFORGE_RATE_LIMIT_CAPACITY=100000 KEYFORGE_RATE_LIMIT_REFILL=100000 java -jar ...
 ```
 
-历史上 2026-12-14 在本机单实例、64 并发条件下的并发脚本记录：吞吐 69 → 290 req/s，p95 17 → 278 ms；配额 10 次上限、100 并发成功恰好 10 次、无超卖。该记录是特定环境实测值，不作为所有环境的保证。
+2026-12-24 在本机 WSL2 单实例（独立测试库 `keyforge_eval`）3 轮实测：64 并发吞吐 295–304 req/s、p95 266–303 ms（首轮含 JVM 冷启动，吞吐 278 req/s）；额度 10、100 并发 3 轮均成功恰好 10 次、无超卖。原始日志、JSON 与 CSV 见 `testdata/`（`testdata/README.md`）。该记录是特定环境实测值，不作为所有环境的保证。
 
 ## 6. 安全说明
 

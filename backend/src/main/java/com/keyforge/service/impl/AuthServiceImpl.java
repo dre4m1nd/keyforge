@@ -3,33 +3,34 @@
  */
 package com.keyforge.service.impl;
 
-import com.keyforge.annotation.AuditLog;
-import com.keyforge.service.AuthService;
-import com.keyforge.pojo.entity.UserDO;
-import com.keyforge.mapper.UserMapper;
-import com.keyforge.security.ActorProvider;
-import com.keyforge.security.PasswordHasher;
-import com.keyforge.pojo.enums.AuditLevelEnum;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-import com.keyforge.pojo.request.ChangePasswordRequest;
-import com.keyforge.pojo.response.LoginResponse;
-import com.keyforge.pojo.request.RegisterRequest;
-import com.keyforge.pojo.vo.UserVO;
-import com.keyforge.common.Actor;
-import com.keyforge.common.Denial;
-import com.keyforge.common.exception.ApiException;
-import com.keyforge.common.exception.DeniedException;
-import com.keyforge.config.properties.KeyForgeProperties;
-
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
+
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.keyforge.annotation.AuditLog;
+import com.keyforge.common.Actor;
+import com.keyforge.common.Denial;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.common.exception.DeniedException;
+import com.keyforge.config.properties.KeyForgeProperties;
+import com.keyforge.mapper.UserMapper;
+import com.keyforge.pojo.entity.UserDO;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+import com.keyforge.pojo.request.ChangePasswordRequest;
+import com.keyforge.pojo.request.RegisterRequest;
+import com.keyforge.pojo.response.LoginResponse;
+import com.keyforge.pojo.vo.UserVO;
+import com.keyforge.security.ActorProvider;
+import com.keyforge.security.PasswordHasher;
+import com.keyforge.service.AuthService;
 
 @Service
 public class AuthServiceImpl implements AuthService {
@@ -46,7 +47,7 @@ public class AuthServiceImpl implements AuthService {
     private final long defaultUserQuota;
 
     public AuthServiceImpl(UserMapper userMapper, PasswordHasher passwordHasher, ActorProvider actorProvider,
-                       Clock clock, KeyForgeProperties properties) {
+            Clock clock, KeyForgeProperties properties) {
         this.userMapper = userMapper;
         this.passwordHasher = passwordHasher;
         this.actorProvider = actorProvider;
@@ -57,11 +58,7 @@ public class AuthServiceImpl implements AuthService {
         this.defaultUserQuota = properties.defaultUserQuota();
     }
 
-    @AuditLog(action = "USER_REGISTER", level = AuditLevelEnum.L2, resourceType = "USER",
-            resourceId = "#result.id().toString()",
-            ownerId = "#result.id()",
-            actor = "#audit.toUserActor(#result)",
-            detail = "{'username': #result.username(), 'quotaLimit': #result.quotaLimit()}")
+    @AuditLog(action = "USER_REGISTER", level = AuditLevelEnum.L2, resourceType = "USER", resourceId = "#result.id().toString()", ownerId = "#result.id()", actor = "#audit.toUserActor(#result)", detail = "{'username': #result.username(), 'quotaLimit': #result.quotaLimit()}")
     @Transactional
     public UserVO registerUser(RegisterRequest request) {
         if (request.username() == null || !USERNAME.matcher(request.username()).matches()) {
@@ -93,11 +90,7 @@ public class AuthServiceImpl implements AuthService {
         return UserVOMapper.from(user);
     }
 
-    @AuditLog(action = "LOGIN_SUCCESS", level = AuditLevelEnum.L1, resourceType = "USER",
-            resourceId = "#result.user().id().toString()",
-            ownerId = "#result.user().id()",
-            actor = "#audit.toUserActor(#result.user())",
-            detail = "{'username': #result.user().username()}")
+    @AuditLog(action = "LOGIN_SUCCESS", level = AuditLevelEnum.L1, resourceType = "USER", resourceId = "#result.user().id().toString()", ownerId = "#result.user().id()", actor = "#audit.toUserActor(#result.user())", detail = "{'username': #result.user().username()}")
     public LoginResponse loginUser(String username, String password) {
         UserDO user = userMapper.getByUsername(username);
         Instant now = Instant.now(clock);
@@ -146,10 +139,7 @@ public class AuthServiceImpl implements AuthService {
         return new LoginResponse(token, "Bearer", sessionSeconds, userVO);
     }
 
-    @AuditLog(action = "PASSWORD_CHANGE", level = AuditLevelEnum.L2, resourceType = "USER",
-            resourceId = "#actor.id().toString()",
-            ownerId = "#actor.id()",
-            detail = "{}")
+    @AuditLog(action = "PASSWORD_CHANGE", level = AuditLevelEnum.L2, resourceType = "USER", resourceId = "#actor.id().toString()", ownerId = "#actor.id()", detail = "{'username': #actor.username()}")
     @Transactional
     public void changeUserPassword(ChangePasswordRequest request) {
         UserDO user = actorProvider.getCurrentUser();
@@ -166,10 +156,7 @@ public class AuthServiceImpl implements AuthService {
         cn.dev33.satoken.stp.StpUtil.kickout(loginId);
     }
 
-    @AuditLog(action = "LOGOUT", level = AuditLevelEnum.L1, resourceType = "USER",
-            resourceId = "#actor.id().toString()",
-            ownerId = "#actor.id()",
-            detail = "{'username': #actor.username()}")
+    @AuditLog(action = "LOGOUT", level = AuditLevelEnum.L1, resourceType = "USER", resourceId = "#actor.id().toString()", ownerId = "#actor.id()", detail = "{'username': #actor.username()}")
     public void logoutUser() {
         cn.dev33.satoken.stp.StpUtil.logout();
     }

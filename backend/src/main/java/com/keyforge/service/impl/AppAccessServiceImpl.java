@@ -3,18 +3,6 @@
  */
 package com.keyforge.service.impl;
 
-import com.keyforge.service.AppAccessService;
-import com.keyforge.pojo.entity.AppCredentialDO;
-import com.keyforge.pojo.entity.AppDO;
-import com.keyforge.mapper.AppCredentialMapper;
-import com.keyforge.mapper.AppGrantMapper;
-import com.keyforge.mapper.AppMapper;
-import com.keyforge.mapper.UserMapper;
-import com.keyforge.pojo.entity.UserDO;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-import com.keyforge.common.Actor;
-import com.keyforge.common.exception.ApiException;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -23,8 +11,21 @@ import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.keyforge.common.Actor;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.mapper.AppCredentialMapper;
+import com.keyforge.mapper.AppGrantMapper;
+import com.keyforge.mapper.AppMapper;
+import com.keyforge.mapper.UserMapper;
+import com.keyforge.pojo.entity.AppCredentialDO;
+import com.keyforge.pojo.entity.AppDO;
+import com.keyforge.pojo.entity.UserDO;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+import com.keyforge.service.AppAccessService;
 
 @Service
 public class AppAccessServiceImpl implements AppAccessService {
@@ -36,7 +37,7 @@ public class AppAccessServiceImpl implements AppAccessService {
     private final Clock clock;
 
     public AppAccessServiceImpl(AppMapper appMapper, AppCredentialMapper credentialMapper,
-                            AppGrantMapper grantMapper, UserMapper userMapper, Clock clock) {
+            AppGrantMapper grantMapper, UserMapper userMapper, Clock clock) {
         this.appMapper = appMapper;
         this.credentialMapper = credentialMapper;
         this.grantMapper = grantMapper;

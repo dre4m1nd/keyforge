@@ -3,14 +3,16 @@
  */
 package com.keyforge.mapper;
 
-import com.keyforge.pojo.entity.AuditEventDO;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+
+import com.keyforge.pojo.entity.AuditEventDO;
 
 public interface AuditEventMapper {
 
@@ -35,10 +37,10 @@ public interface AuditEventMapper {
             </script>
             """)
     List<AuditEventDO> listAuditEvents(@Param("viewerId") UUID viewerId, @Param("severity") String severity,
-                              @Param("action") String action, @Param("actorId") UUID actorId,
-                              @Param("resourceId") String resourceId, @Param("outcome") String outcome,
-                              @Param("from") Instant from, @Param("to") Instant to,
-                              @Param("limit") int limit, @Param("offset") long offset);
+            @Param("action") String action, @Param("actorId") UUID actorId,
+            @Param("resourceId") String resourceId, @Param("outcome") String outcome,
+            @Param("from") Instant from, @Param("to") Instant to,
+            @Param("limit") int limit, @Param("offset") long offset);
 
     @Select("""
             <script>
@@ -56,9 +58,9 @@ public interface AuditEventMapper {
             </script>
             """)
     long countAuditEvents(@Param("viewerId") UUID viewerId, @Param("severity") String severity,
-                    @Param("action") String action, @Param("actorId") UUID actorId,
-                    @Param("resourceId") String resourceId, @Param("outcome") String outcome,
-                    @Param("from") Instant from, @Param("to") Instant to);
+            @Param("action") String action, @Param("actorId") UUID actorId,
+            @Param("resourceId") String resourceId, @Param("outcome") String outcome,
+            @Param("from") Instant from, @Param("to") Instant to);
 
     @Insert("""
             INSERT INTO audit_event (ts, severity, action, actor_id, actor_role, owner_id,

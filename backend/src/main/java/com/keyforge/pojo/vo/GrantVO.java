@@ -8,5 +8,5 @@ import java.util.List;
 import java.util.UUID;
 
 public record GrantVO(UUID keyId, String keyName, String algorithm, List<String> permissions,
-                        Instant createdAt) {
+        Instant createdAt) {
 }

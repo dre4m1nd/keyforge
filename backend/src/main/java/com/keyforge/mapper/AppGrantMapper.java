@@ -3,13 +3,15 @@
  */
 package com.keyforge.mapper;
 
-import com.keyforge.pojo.entity.AppGrantDO;
 import java.util.List;
 import java.util.UUID;
+
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+
+import com.keyforge.pojo.entity.AppGrantDO;
 
 public interface AppGrantMapper {
 
@@ -32,7 +34,7 @@ public interface AppGrantMapper {
             ON CONFLICT (app_id, key_id) DO UPDATE SET permissions = EXCLUDED.permissions
             """)
     int saveGrant(@Param("appId") UUID appId, @Param("keyId") UUID keyId,
-               @Param("permissions") String permissions, @Param("createdAt") java.time.Instant createdAt);
+            @Param("permissions") String permissions, @Param("createdAt") java.time.Instant createdAt);
 
     @Delete("DELETE FROM kms_app_grant WHERE app_id = #{appId} AND key_id = #{keyId}")
     int deleteGrant(@Param("appId") UUID appId, @Param("keyId") UUID keyId);

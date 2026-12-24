@@ -3,14 +3,16 @@
  */
 package com.keyforge.mapper;
 
-import com.keyforge.pojo.entity.AppDO;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+
+import com.keyforge.pojo.entity.AppDO;
 
 public interface AppMapper {
 

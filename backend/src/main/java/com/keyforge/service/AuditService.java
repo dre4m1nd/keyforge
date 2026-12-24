@@ -3,29 +3,31 @@
  */
 package com.keyforge.service;
 
-import com.keyforge.common.Actor;
-import com.keyforge.common.Denial;
-import com.keyforge.common.PageResponse;
-import com.keyforge.pojo.vo.AuditEventVO;
-import com.keyforge.pojo.enums.AuditLevelEnum;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
+import com.keyforge.common.Actor;
+import com.keyforge.common.Denial;
+import com.keyforge.common.PageResponse;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.pojo.vo.AuditEventVO;
+
 public interface AuditService {
 
     void recordAuditEvent(Actor actor, AuditLevelEnum level, String action, String resourceType, String resourceId,
-                UUID ownerId, boolean adminOverride, String outcome, String errorCode,
-                Map<String, Object> detail);
+            UUID ownerId, boolean adminOverride, String outcome, String errorCode,
+            Map<String, Object> detail);
 
-    void recordDeniedAuditEvent(Actor actor, AuditLevelEnum level, String action, String resourceType, String resourceId,
-                      UUID ownerId, boolean adminOverride, String errorCode, Map<String, Object> detail);
+    void recordDeniedAuditEvent(Actor actor, AuditLevelEnum level, String action, String resourceType,
+            String resourceId,
+            UUID ownerId, boolean adminOverride, String errorCode, Map<String, Object> detail);
 
     void recordDeniedAuditEvent(Denial denial);
 
     PageResponse<AuditEventVO> listAuditEvents(Actor viewer, String severity, String action, UUID actorId,
-                                       String resourceId, String outcome, Instant from, Instant to,
-                                       int page, int size);
+            String resourceId, String outcome, Instant from, Instant to,
+            int page, int size);
 
     AuditEventVO getAuditEventBySeq(Actor viewer, long seq);
 }

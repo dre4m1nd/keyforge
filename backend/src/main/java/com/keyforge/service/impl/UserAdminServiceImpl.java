@@ -3,25 +3,26 @@
  */
 package com.keyforge.service.impl;
 
-import com.keyforge.annotation.AuditLog;
-import com.keyforge.service.UserAdminService;
-import com.keyforge.pojo.enums.AuditLevelEnum;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-import com.keyforge.security.PasswordHasher;
-import com.keyforge.mapper.UserMapper;
-import com.keyforge.pojo.entity.UserDO;
-import com.keyforge.pojo.vo.UserVO;
-import com.keyforge.common.PageResponse;
-import com.keyforge.common.exception.ApiException;
-import com.keyforge.config.properties.KeyForgeProperties;
-
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 import java.util.regex.Pattern;
+
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.keyforge.annotation.AuditLog;
+import com.keyforge.common.PageResponse;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.config.properties.KeyForgeProperties;
+import com.keyforge.mapper.UserMapper;
+import com.keyforge.pojo.entity.UserDO;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+import com.keyforge.pojo.vo.UserVO;
+import com.keyforge.security.PasswordHasher;
+import com.keyforge.service.UserAdminService;
 
 @Service
 public class UserAdminServiceImpl implements UserAdminService {
@@ -34,7 +35,7 @@ public class UserAdminServiceImpl implements UserAdminService {
     private final Clock clock;
 
     public UserAdminServiceImpl(UserMapper userMapper, PasswordHasher passwordHasher,
-                            KeyForgeProperties properties, Clock clock) {
+            KeyForgeProperties properties, Clock clock) {
         this.userMapper = userMapper;
         this.passwordHasher = passwordHasher;
         this.properties = properties;
@@ -46,15 +47,12 @@ public class UserAdminServiceImpl implements UserAdminService {
         int safePage = Math.max(0, page);
         long total = userMapper.countUsers(trimToNull(role), trimToNull(state));
         var items = userMapper.listPage(trimToNull(role), trimToNull(state), safeSize,
-                        (long) safePage * safeSize)
+                (long) safePage * safeSize)
                 .stream().map(UserVOMapper::from).toList();
         return new PageResponse<>(items, safePage, safeSize, total);
     }
 
-    @AuditLog(action = "ACCOUNT_CREATE", level = AuditLevelEnum.L2, resourceType = "USER",
-            resourceId = "#result.id().toString()",
-            ownerId = "#result.id()",
-            detail = "{'username': #result.username(), 'role': #result.role()}")
+    @AuditLog(action = "ACCOUNT_CREATE", level = AuditLevelEnum.L2, resourceType = "USER", resourceId = "#result.id().toString()", ownerId = "#result.id()", detail = "{'username': #result.username(), 'role': #result.role()}")
     @Transactional
     public UserVO createStaffUser(com.keyforge.pojo.request.CreateStaffRequest request) {
         if (!"AUDITOR".equals(request.role())) {
@@ -90,11 +88,7 @@ public class UserAdminServiceImpl implements UserAdminService {
         return UserVOMapper.from(user);
     }
 
-    @AuditLog(action = "ACCOUNT_BAN", level = AuditLevelEnum.L3, resourceType = "USER",
-            resourceId = "#p0.toString()",
-            ownerId = "#p0",
-            adminOverride = "#audit.isAdminOverride(#actor, #p0)",
-            detail = "{'username': #result.username(), 'reason': #p1.trim()}")
+    @AuditLog(action = "ACCOUNT_BAN", level = AuditLevelEnum.L3, resourceType = "USER", resourceId = "#p0.toString()", ownerId = "#p0", adminOverride = "#audit.isAdminOverride(#actor, #p0)", detail = "{'username': #result.username(), 'reason': #p1.trim()}")
     @Transactional
     public UserVO banUser(UUID userId, String reason) {
         if (reason == null || reason.trim().length() < 4 || reason.length() > 200) {
@@ -113,11 +107,7 @@ public class UserAdminServiceImpl implements UserAdminService {
         return UserVOMapper.from(userMapper.getById(userId));
     }
 
-    @AuditLog(action = "ACCOUNT_UNBAN", level = AuditLevelEnum.L3, resourceType = "USER",
-            resourceId = "#p0.toString()",
-            ownerId = "#p0",
-            adminOverride = "#audit.isAdminOverride(#actor, #p0)",
-            detail = "{'username': #result.username()}")
+    @AuditLog(action = "ACCOUNT_UNBAN", level = AuditLevelEnum.L3, resourceType = "USER", resourceId = "#p0.toString()", ownerId = "#p0", adminOverride = "#audit.isAdminOverride(#actor, #p0)", detail = "{'username': #result.username()}")
     @Transactional
     public UserVO unbanUser(UUID userId) {
         UserDO target = requireExistingUser(userId);
@@ -128,11 +118,7 @@ public class UserAdminServiceImpl implements UserAdminService {
         return UserVOMapper.from(userMapper.getById(userId));
     }
 
-    @AuditLog(action = "USER_QUOTA_UPDATE", level = AuditLevelEnum.L3, resourceType = "USER",
-            resourceId = "#p0.toString()",
-            ownerId = "#p0",
-            adminOverride = "#audit.isAdminOverride(#actor, #p0)",
-            detail = "{'username': #result.username(), 'limit': #p1}")
+    @AuditLog(action = "USER_QUOTA_UPDATE", level = AuditLevelEnum.L3, resourceType = "USER", resourceId = "#p0.toString()", ownerId = "#p0", adminOverride = "#audit.isAdminOverride(#actor, #p0)", detail = "{'username': #result.username(), 'limit': #p1}")
     @Transactional
     public UserVO updateUserQuota(UUID userId, long limit) {
         UserDO target = requireExistingUser(userId);

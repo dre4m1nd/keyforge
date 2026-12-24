@@ -3,16 +3,18 @@
  */
 package com.keyforge.config.interceptor;
 
+import java.util.UUID;
+
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.mapper.UserMapper;
 import com.keyforge.pojo.entity.UserDO;
 import com.keyforge.pojo.enums.ErrorCodeEnum;
-import com.keyforge.mapper.UserMapper;
-import com.keyforge.common.exception.ApiException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.UUID;
-import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.HandlerInterceptor;
 
 @Component
 public class MustChangePasswordInterceptor implements HandlerInterceptor {

@@ -3,47 +3,35 @@
  */
 package com.keyforge.service.impl;
 
+import java.security.SecureRandom;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.*;
+
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.keyforge.annotation.AuditLog;
-import com.keyforge.service.AppService;
-import com.keyforge.pojo.entity.AppCredentialDO;
-import com.keyforge.pojo.entity.AppDO;
-import com.keyforge.mapper.AppCredentialMapper;
-import com.keyforge.mapper.AppGrantMapper;
-import com.keyforge.mapper.AppMapper;
-import com.keyforge.pojo.vo.AppVO;
-import com.keyforge.pojo.request.CreateAppRequest;
-import com.keyforge.pojo.request.CreateCredentialRequest;
-import com.keyforge.pojo.response.CredentialSecretResponse;
-import com.keyforge.pojo.vo.CredentialVO;
-import com.keyforge.pojo.request.GrantRequest;
-import com.keyforge.pojo.vo.GrantVO;
-import com.keyforge.pojo.request.UpdateAppRequest;
-import com.keyforge.pojo.request.UpdateCredentialRequest;
-import com.keyforge.pojo.enums.AuditLevelEnum;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-import com.keyforge.security.ActorProvider;
-import com.keyforge.mapper.UserMapper;
-import com.keyforge.pojo.entity.UserDO;
 import com.keyforge.common.Actor;
 import com.keyforge.common.Denial;
 import com.keyforge.common.exception.ApiException;
 import com.keyforge.common.exception.DeniedException;
-import com.keyforge.mapper.KeyMapper;
+import com.keyforge.mapper.*;
+import com.keyforge.pojo.entity.AppCredentialDO;
+import com.keyforge.pojo.entity.AppDO;
 import com.keyforge.pojo.entity.KeyDO;
+import com.keyforge.pojo.entity.UserDO;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+import com.keyforge.pojo.request.*;
+import com.keyforge.pojo.response.CredentialSecretResponse;
 import com.keyforge.pojo.response.KeyResponse;
-import java.security.SecureRandom;
-import java.time.Clock;
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import org.springframework.dao.DuplicateKeyException;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.keyforge.pojo.vo.AppVO;
+import com.keyforge.pojo.vo.CredentialVO;
+import com.keyforge.pojo.vo.GrantVO;
+import com.keyforge.security.ActorProvider;
+import com.keyforge.service.AppService;
 
 @Service
 public class AppServiceImpl implements AppService {
@@ -60,7 +48,7 @@ public class AppServiceImpl implements AppService {
     private final Clock clock;
 
     public AppServiceImpl(AppMapper appMapper, AppCredentialMapper credentialMapper, AppGrantMapper grantMapper,
-                      KeyMapper keyMapper, UserMapper userMapper, ActorProvider actorProvider, Clock clock) {
+            KeyMapper keyMapper, UserMapper userMapper, ActorProvider actorProvider, Clock clock) {
         this.appMapper = appMapper;
         this.credentialMapper = credentialMapper;
         this.grantMapper = grantMapper;
@@ -81,10 +69,7 @@ public class AppServiceImpl implements AppService {
         return appMapper.listByOwnerId(ownerFilter).stream().map(this::toAppVO).toList();
     }
 
-    @AuditLog(action = "APP_CREATE", level = AuditLevelEnum.L2, resourceType = "APP",
-            resourceId = "#result.id().toString()",
-            ownerId = "#result.ownerId()",
-            detail = "{'name': #result.name()}")
+    @AuditLog(action = "APP_CREATE", level = AuditLevelEnum.L2, resourceType = "APP", resourceId = "#result.id().toString()", ownerId = "#result.ownerId()", detail = "{'name': #result.name()}")
     @Transactional
     public AppVO createApp(CreateAppRequest request) {
         Actor actor = actorProvider.getCurrentActor();
@@ -108,11 +93,7 @@ public class AppServiceImpl implements AppService {
         return toAppVO(row);
     }
 
-    @AuditLog(action = "APP_UPDATE", level = AuditLevelEnum.L2, resourceType = "APP",
-            resourceId = "#result.id().toString()",
-            ownerId = "#result.ownerId()",
-            adminOverride = "#audit.isAdminOverride(#actor, #result.ownerId())",
-            detail = "{'name': #result.name(), 'state': #result.state()}")
+    @AuditLog(action = "APP_UPDATE", level = AuditLevelEnum.L2, resourceType = "APP", resourceId = "#result.id().toString()", ownerId = "#result.ownerId()", adminOverride = "#audit.isAdminOverride(#actor, #result.ownerId())", detail = "{'name': #result.name(), 'state': #result.state()}")
     @Transactional
     public AppVO updateApp(UUID appId, UpdateAppRequest request) {
         Actor actor = actorProvider.getCurrentActor();
@@ -143,12 +124,7 @@ public class AppServiceImpl implements AppService {
         return toAppVO(app);
     }
 
-    @AuditLog(action = "APP_REVOKE", level = AuditLevelEnum.L3, resourceType = "APP",
-            resourceId = "#result.id().toString()",
-            ownerId = "#result.ownerId()",
-            adminOverride = "#audit.isAdminOverride(#actor, #result.ownerId())",
-            detail = "{'name': #result.name()}",
-            condition = "#audit.isAppNotRevoked(#p0)")
+    @AuditLog(action = "APP_REVOKE", level = AuditLevelEnum.L3, resourceType = "APP", resourceId = "#result.id().toString()", ownerId = "#result.ownerId()", adminOverride = "#audit.isAdminOverride(#actor, #result.ownerId())", detail = "{'name': #result.name()}", condition = "#audit.isAppNotRevoked(#p0)")
     @Transactional
     public AppVO revokeApp(UUID appId) {
         Actor actor = actorProvider.getCurrentActor();
@@ -168,11 +144,8 @@ public class AppServiceImpl implements AppService {
         return toAppVO(app);
     }
 
-    @AuditLog(action = "APP_CREDENTIAL_CREATE", level = AuditLevelEnum.L2, resourceType = "APP_CREDENTIAL",
-            resourceId = "#result.credential().id().toString()",
-            ownerId = "#audit.findAppOwnerId(#p0)",
-            detail = "{'appId': #p0.toString(), 'accessKeyId': #result.credential().accessKeyId(), "
-                    + "'secretHint': #result.credential().secretHint()}")
+    @AuditLog(action = "APP_CREDENTIAL_CREATE", level = AuditLevelEnum.L2, resourceType = "APP_CREDENTIAL", resourceId = "#result.credential().id().toString()", ownerId = "#audit.findAppOwnerId(#p0)", detail = "{'appId': #p0.toString(), 'accessKeyId': #result.credential().accessKeyId(), "
+            + "'secretHint': #result.credential().secretHint()}")
     @Transactional
     public CredentialSecretResponse createAppCredential(UUID appId, CreateCredentialRequest request) {
         Actor actor = actorProvider.getCurrentActor();
@@ -207,14 +180,10 @@ public class AppServiceImpl implements AppService {
         return new CredentialSecretResponse(toAppCredentialVO(row), token);
     }
 
-    @AuditLog(action = "APP_CREDENTIAL_UPDATE", level = AuditLevelEnum.L2, resourceType = "APP_CREDENTIAL",
-            resourceId = "#result.id().toString()",
-            ownerId = "#audit.findAppOwnerId(#p0)",
-            adminOverride = "#audit.isAdminOverride(#actor, #audit.findAppOwnerId(#p0))",
-            detail = "{'appId': #p0.toString(), 'accessKeyId': #result.accessKeyId()}")
+    @AuditLog(action = "APP_CREDENTIAL_UPDATE", level = AuditLevelEnum.L2, resourceType = "APP_CREDENTIAL", resourceId = "#result.id().toString()", ownerId = "#audit.findAppOwnerId(#p0)", adminOverride = "#audit.isAdminOverride(#actor, #audit.findAppOwnerId(#p0))", detail = "{'appId': #p0.toString(), 'accessKeyId': #result.accessKeyId()}")
     @Transactional
     public CredentialVO updateAppCredentialNote(UUID appId, UUID credentialId,
-                                               UpdateCredentialRequest request) {
+            UpdateCredentialRequest request) {
         Actor actor = actorProvider.getCurrentActor();
         AppDO app = appMapper.getByIdForUpdate(appId);
         if (app == null) {
@@ -237,12 +206,7 @@ public class AppServiceImpl implements AppService {
         return toAppCredentialVO(row);
     }
 
-    @AuditLog(action = "APP_CREDENTIAL_REVOKE", level = AuditLevelEnum.L2, resourceType = "APP_CREDENTIAL",
-            resourceId = "#result.id().toString()",
-            ownerId = "#audit.findAppOwnerId(#p0)",
-            adminOverride = "#audit.isAdminOverride(#actor, #audit.findAppOwnerId(#p0))",
-            detail = "{'appId': #p0.toString(), 'accessKeyId': #result.accessKeyId()}",
-            condition = "#audit.isCredentialActive(#p0, #p1)")
+    @AuditLog(action = "APP_CREDENTIAL_REVOKE", level = AuditLevelEnum.L2, resourceType = "APP_CREDENTIAL", resourceId = "#result.id().toString()", ownerId = "#audit.findAppOwnerId(#p0)", adminOverride = "#audit.isAdminOverride(#actor, #audit.findAppOwnerId(#p0))", detail = "{'appId': #p0.toString(), 'accessKeyId': #result.accessKeyId()}", condition = "#audit.isCredentialActive(#p0, #p1)")
     @Transactional
     public CredentialVO revokeAppCredential(UUID appId, UUID credentialId) {
         Actor actor = actorProvider.getCurrentActor();
@@ -264,11 +228,8 @@ public class AppServiceImpl implements AppService {
         return toAppCredentialVO(row);
     }
 
-    @AuditLog(action = "APP_GRANT", level = AuditLevelEnum.L2, resourceType = "APP",
-            resourceId = "#result.id().toString()",
-            ownerId = "#result.ownerId()",
-            detail = "{'appId': #p0.toString(), 'keyId': #p1.toString(), "
-                    + "'permissions': #audit.findAppGrantPermissions(#p0, #p1)}")
+    @AuditLog(action = "APP_GRANT", level = AuditLevelEnum.L2, resourceType = "APP", resourceId = "#result.id().toString()", ownerId = "#result.ownerId()", detail = "{'appId': #p0.toString(), 'keyId': #p1.toString(), "
+            + "'permissions': #audit.findAppGrantPermissions(#p0, #p1)}")
     @Transactional
     public AppVO saveAppGrant(UUID appId, UUID keyId, GrantRequest request) {
         Actor actor = actorProvider.getCurrentActor();
@@ -293,10 +254,7 @@ public class AppServiceImpl implements AppService {
         return toAppVO(app);
     }
 
-    @AuditLog(action = "APP_GRANT_REVOKE", level = AuditLevelEnum.L2, resourceType = "APP",
-            resourceId = "#result.id().toString()",
-            ownerId = "#result.ownerId()",
-            detail = "{'appId': #p0.toString(), 'keyId': #p1.toString()}")
+    @AuditLog(action = "APP_GRANT_REVOKE", level = AuditLevelEnum.L2, resourceType = "APP", resourceId = "#result.id().toString()", ownerId = "#result.ownerId()", detail = "{'appId': #p0.toString(), 'keyId': #p1.toString()}")
     @Transactional
     public AppVO deleteAppGrant(UUID appId, UUID keyId) {
         Actor actor = actorProvider.getCurrentActor();

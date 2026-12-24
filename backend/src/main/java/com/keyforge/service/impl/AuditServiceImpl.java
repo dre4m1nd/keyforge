@@ -3,24 +3,29 @@
  */
 package com.keyforge.service.impl;
 
-import com.keyforge.annotation.AuditLog;
-import com.keyforge.common.*;
-import com.keyforge.common.exception.ApiException;
-import com.keyforge.common.exception.DeniedException;
-import com.keyforge.service.AuditService;
-import com.keyforge.pojo.entity.AuditEventDO;
-import com.keyforge.mapper.AuditEventMapper;
-import com.keyforge.pojo.vo.AuditEventVO;
-import com.keyforge.pojo.enums.AuditLevelEnum;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.keyforge.annotation.AuditLog;
+import com.keyforge.common.Actor;
+import com.keyforge.common.Denial;
+import com.keyforge.common.PageResponse;
+import com.keyforge.common.RequestContext;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.common.exception.DeniedException;
+import com.keyforge.mapper.AuditEventMapper;
+import com.keyforge.pojo.entity.AuditEventDO;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+import com.keyforge.pojo.vo.AuditEventVO;
+import com.keyforge.service.AuditService;
+
 import tools.jackson.databind.json.JsonMapper;
 
 @Service
@@ -35,17 +40,18 @@ public class AuditServiceImpl implements AuditService {
     }
 
     @Transactional
-    public void recordAuditEvent(Actor actor, AuditLevelEnum level, String action, String resourceType, String resourceId,
-                       UUID ownerId, boolean adminOverride, String outcome, String errorCode,
-                       Map<String, Object> detail) {
+    public void recordAuditEvent(Actor actor, AuditLevelEnum level, String action, String resourceType,
+            String resourceId,
+            UUID ownerId, boolean adminOverride, String outcome, String errorCode,
+            Map<String, Object> detail) {
         insertAuditEvent(actor, level, action, resourceType, resourceId, ownerId, adminOverride, outcome, errorCode,
                 detail);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordDeniedAuditEvent(Actor actor, AuditLevelEnum level, String action, String resourceType,
-                             String resourceId, UUID ownerId, boolean adminOverride, String errorCode,
-                             Map<String, Object> detail) {
+            String resourceId, UUID ownerId, boolean adminOverride, String errorCode,
+            Map<String, Object> detail) {
         insertAuditEvent(actor, level, action, resourceType, resourceId, ownerId, adminOverride, "DENIED", errorCode,
                 detail);
     }
@@ -56,9 +62,10 @@ public class AuditServiceImpl implements AuditService {
                 denial.ownerId(), denial.adminOverride(), "DENIED", denial.errorCode(), denial.detail());
     }
 
-    private void insertAuditEvent(Actor actor, AuditLevelEnum level, String action, String resourceType, String resourceId,
-                        UUID ownerId, boolean adminOverride, String outcome, String errorCode,
-                        Map<String, Object> detail) {
+    private void insertAuditEvent(Actor actor, AuditLevelEnum level, String action, String resourceType,
+            String resourceId,
+            UUID ownerId, boolean adminOverride, String outcome, String errorCode,
+            Map<String, Object> detail) {
         AuditEventDO row = new AuditEventDO();
         row.setTs(Instant.now(clock));
         row.setSeverity((level == null ? AuditLevelEnum.L1 : level).name());
@@ -77,19 +84,16 @@ public class AuditServiceImpl implements AuditService {
         mapper.insertAuditEvent(row);
     }
 
-    @AuditLog(action = "AUDIT_QUERY", level = AuditLevelEnum.L1, resourceType = "AUDIT",
-            ownerId = "#p0.id()",
-            actor = "#p0",
-            detail = "{'severity': #p1 == null ? '' : #p1, 'action': #p2 == null ? '' : #p2}")
+    @AuditLog(action = "AUDIT_QUERY", level = AuditLevelEnum.L1, resourceType = "AUDIT", ownerId = "#p0.id()", actor = "#p0", detail = "{'severity': #p1 == null ? '' : #p1, 'action': #p2 == null ? '' : #p2}")
     public PageResponse<AuditEventVO> listAuditEvents(Actor viewer, String severity, String action, UUID actorId,
-                                              String resourceId, String outcome, Instant from, Instant to,
-                                              int page, int size) {
+            String resourceId, String outcome, Instant from, Instant to,
+            int page, int size) {
         int safeSize = Math.max(1, Math.min(size, 200));
         int safePage = Math.max(0, page);
         UUID viewerId = "USER".equals(viewer.role()) ? viewer.id() : null;
         long total = mapper.countAuditEvents(viewerId, severity, action, actorId, resourceId, outcome, from, to);
         var items = mapper.listAuditEvents(viewerId, severity, action, actorId, resourceId, outcome, from, to, safeSize,
-                        (long) safePage * safeSize)
+                (long) safePage * safeSize)
                 .stream().map(AuditServiceImpl::toAuditEventVO).toList();
         return new PageResponse<>(items, safePage, safeSize, total);
     }

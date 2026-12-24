@@ -3,10 +3,11 @@
  */
 package com.keyforge.common;
 
-import com.keyforge.pojo.enums.AuditLevelEnum;
 import java.util.Map;
 import java.util.UUID;
 
+import com.keyforge.pojo.enums.AuditLevelEnum;
+
 public record Denial(Actor actor, AuditLevelEnum level, String action, String resourceType, String resourceId,
-                     UUID ownerId, boolean adminOverride, String errorCode, Map<String, Object> detail) {
+        UUID ownerId, boolean adminOverride, String errorCode, Map<String, Object> detail) {
 }

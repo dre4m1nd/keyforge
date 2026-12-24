@@ -1,0 +1,4 @@
+run,limit,attempts,success,quota_exceeded,rate_limited,oversold
+1,10,100,10,90,0,False
+2,10,100,10,90,0,False
+3,10,100,10,90,0,False

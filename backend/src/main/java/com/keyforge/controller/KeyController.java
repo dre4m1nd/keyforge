@@ -3,29 +3,20 @@
  */
 package com.keyforge.controller;
 
-import com.keyforge.common.PageResponse;
-import com.keyforge.service.KeyLifecycleService;
-import com.keyforge.pojo.request.CreateKeyRequest;
-import com.keyforge.pojo.request.DestroyRequest;
-import com.keyforge.pojo.request.KeyQuotaRequest;
-import com.keyforge.pojo.response.KeyResponse;
-import com.keyforge.pojo.vo.KeyVersionVO;
-import com.keyforge.pojo.vo.KeyVO;
-import com.keyforge.pojo.request.ReasonRequest;
-import com.keyforge.pojo.request.RollbackRequest;
-import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import com.keyforge.common.PageResponse;
+import com.keyforge.pojo.request.*;
+import com.keyforge.pojo.response.KeyResponse;
+import com.keyforge.pojo.vo.KeyVO;
+import com.keyforge.pojo.vo.KeyVersionVO;
+import com.keyforge.service.KeyLifecycleService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/keys")
@@ -45,10 +36,10 @@ public class KeyController {
 
     @GetMapping
     public PageResponse<KeyVO> listKeys(@RequestParam(required = false) String state,
-                                      @RequestParam(required = false) String type,
-                                      @RequestParam(required = false) UUID ownerId,
-                                      @RequestParam(defaultValue = "0") int page,
-                                      @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(required = false) String type,
+            @RequestParam(required = false) UUID ownerId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
         return lifecycleService.listKeys(state, type, ownerId, page, size);
     }
 

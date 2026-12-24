@@ -3,17 +3,16 @@
  */
 package com.keyforge.service.impl;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.Arrays;
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
 
 import com.keyforge.TestProperties;
 import com.keyforge.common.exception.ApiException;
 import com.keyforge.pojo.enums.ErrorCodeEnum;
-
-import java.util.Arrays;
-import java.util.UUID;
-import org.junit.jupiter.api.Test;
 
 class EnvelopeCodecTest {
 
@@ -58,7 +57,8 @@ class EnvelopeCodecTest {
         byte[] header = codec.buildHeaderBytes(UUID.randomUUID(), 1, new byte[12], 5);
         byte[] envelope = codec.encodeEnvelope(header, new byte[5], new byte[16]);
 
-        assertCode(ErrorCodeEnum.INVALID_REQUEST, () -> codec.decodeEnvelope(Arrays.copyOf(envelope, envelope.length - 1)));
+        assertCode(ErrorCodeEnum.INVALID_REQUEST,
+                () -> codec.decodeEnvelope(Arrays.copyOf(envelope, envelope.length - 1)));
         byte[] appended = Arrays.copyOf(envelope, envelope.length + 1);
         assertCode(ErrorCodeEnum.INVALID_REQUEST, () -> codec.decodeEnvelope(appended));
     }

@@ -3,15 +3,16 @@
  */
 package com.keyforge.service.impl;
 
-import com.keyforge.common.exception.ApiException;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.UUID;
+
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.springframework.stereotype.Component;
+
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
 
 @Component
 public class EnvelopeCodec {
@@ -37,7 +38,7 @@ public class EnvelopeCodec {
     }
 
     public record ParsedEnvelope(EnvelopeHeader header, byte[] headerBytes, byte[] ciphertext, byte[] tag,
-                                 byte[] associatedData, byte[] raw) {
+            byte[] associatedData, byte[] raw) {
     }
 
     public byte[] buildHeaderBytes(UUID keyId, int keyVersion, byte[] nonce, int ciphertextLength) {
@@ -111,7 +112,8 @@ public class EnvelopeCodec {
         }
         byte[] ciphertext = Arrays.copyOfRange(raw, HEADER_LENGTH, HEADER_LENGTH + ciphertextLength);
         byte[] tag = Arrays.copyOfRange(raw, HEADER_LENGTH + ciphertextLength, raw.length);
-        EnvelopeHeader parsedHeader = new EnvelopeHeader(new UUID(msb, lsb), keyVersion, raw[26], nonce, ciphertextLength);
+        EnvelopeHeader parsedHeader = new EnvelopeHeader(new UUID(msb, lsb), keyVersion, raw[26], nonce,
+                ciphertextLength);
         return new ParsedEnvelope(parsedHeader, header, ciphertext, tag, buildAssociatedData(header), raw);
     }
 

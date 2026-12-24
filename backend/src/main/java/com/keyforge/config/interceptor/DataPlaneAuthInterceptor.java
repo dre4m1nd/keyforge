@@ -3,20 +3,22 @@
  */
 package com.keyforge.config.interceptor;
 
-import cn.dev33.satoken.stp.StpUtil;
+import java.util.UUID;
+
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import com.keyforge.common.Actor;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.mapper.UserMapper;
 import com.keyforge.pojo.entity.UserDO;
 import com.keyforge.pojo.enums.ErrorCodeEnum;
 import com.keyforge.security.ActorProvider;
-import com.keyforge.mapper.UserMapper;
 import com.keyforge.service.AppAccessService;
-import com.keyforge.common.Actor;
-import com.keyforge.common.exception.ApiException;
 
+import cn.dev33.satoken.stp.StpUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.UUID;
-import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.HandlerInterceptor;
 
 @Component
 public class DataPlaneAuthInterceptor implements HandlerInterceptor {
@@ -55,7 +57,7 @@ public class DataPlaneAuthInterceptor implements HandlerInterceptor {
 
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler,
-                                Exception ex) {
+            Exception ex) {
         ActorProvider.clearRequestActor();
     }
 }

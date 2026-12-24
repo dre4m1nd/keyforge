@@ -4,6 +4,7 @@
 package com.keyforge.service.impl;
 
 import java.util.concurrent.ConcurrentHashMap;
+
 import org.springframework.stereotype.Component;
 
 import com.keyforge.config.properties.KeyForgeProperties;
@@ -24,11 +25,12 @@ public class RateLimiter {
     }
 
     /**
-     * @return 0 when allowed, otherwise the number of seconds to wait before retrying
+     * @return 0 when allowed, otherwise the number of seconds to wait before
+     *         retrying
      */
     public long acquireToken(String bucketKey) {
         long now = System.nanoTime();
-        long[] retryAfter = {0};
+        long[] retryAfter = { 0 };
         buckets.compute(bucketKey, (key, current) -> {
             double tokens = current == null
                     ? capacity

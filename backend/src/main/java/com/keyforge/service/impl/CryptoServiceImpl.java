@@ -3,44 +3,43 @@
  */
 package com.keyforge.service.impl;
 
+import java.util.*;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.keyforge.annotation.AuditLog;
-import com.keyforge.common.*;
+import com.keyforge.common.Actor;
+import com.keyforge.common.Denial;
+import com.keyforge.common.RequestContext;
 import com.keyforge.common.exception.ApiException;
 import com.keyforge.common.exception.DeniedException;
 import com.keyforge.common.exception.RateLimitException;
 import com.keyforge.config.properties.KeyForgeProperties;
+import com.keyforge.mapper.KeyMapper;
+import com.keyforge.mapper.KeyVersionMapper;
+import com.keyforge.mapper.UserMapper;
+import com.keyforge.pojo.entity.KeyDO;
+import com.keyforge.pojo.entity.KeyVersionDO;
+import com.keyforge.pojo.entity.UserDO;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+import com.keyforge.pojo.meta.CryptoMetadata;
+import com.keyforge.pojo.meta.SignMetadata;
+import com.keyforge.pojo.request.DecryptRequest;
+import com.keyforge.pojo.request.EncryptRequest;
+import com.keyforge.pojo.request.SignRequest;
+import com.keyforge.pojo.request.VerifyRequest;
+import com.keyforge.pojo.response.DecryptResponse;
+import com.keyforge.pojo.response.EncryptResponse;
+import com.keyforge.pojo.response.SignResponse;
+import com.keyforge.pojo.response.VerifyResponse;
+import com.keyforge.pojo.vo.PublicKeyVO;
+import com.keyforge.security.ActorProvider;
 import com.keyforge.service.AlgorithmPolicyService;
 import com.keyforge.service.AppAccessService;
 import com.keyforge.service.CryptoService;
 import com.keyforge.service.KeyHierarchyService;
-import com.keyforge.pojo.enums.AuditLevelEnum;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-import com.keyforge.security.ActorProvider;
-import com.keyforge.mapper.UserMapper;
-import com.keyforge.pojo.entity.UserDO;
-import com.keyforge.pojo.meta.CryptoMetadata;
-import com.keyforge.pojo.request.DecryptRequest;
-import com.keyforge.pojo.response.DecryptResponse;
-import com.keyforge.pojo.request.EncryptRequest;
-import com.keyforge.pojo.response.EncryptResponse;
-import com.keyforge.pojo.vo.PublicKeyVO;
-import com.keyforge.pojo.meta.SignMetadata;
-import com.keyforge.pojo.request.SignRequest;
-import com.keyforge.pojo.response.SignResponse;
-import com.keyforge.pojo.request.VerifyRequest;
-import com.keyforge.pojo.response.VerifyResponse;
-import com.keyforge.mapper.KeyMapper;
-import com.keyforge.pojo.entity.KeyDO;
-import com.keyforge.mapper.KeyVersionMapper;
-import com.keyforge.pojo.entity.KeyVersionDO;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CryptoServiceImpl implements CryptoService {
@@ -63,10 +62,10 @@ public class CryptoServiceImpl implements CryptoService {
     private final int maxAadBytes;
 
     public CryptoServiceImpl(KeyMapper keyMapper, KeyVersionMapper versionMapper, KeyHierarchyService hierarchy,
-                         CryptoEngine engine, EnvelopeCodec codec, AlgorithmPolicyService algorithmPolicy,
-                         UserMapper userMapper, ActorProvider actorProvider,
-                         AppAccessService appAccessService, RandomSource randomSource, RateLimiter rateLimiter,
-                         KeyForgeProperties properties) {
+            CryptoEngine engine, EnvelopeCodec codec, AlgorithmPolicyService algorithmPolicy,
+            UserMapper userMapper, ActorProvider actorProvider,
+            AppAccessService appAccessService, RandomSource randomSource, RateLimiter rateLimiter,
+            KeyForgeProperties properties) {
         this.keyMapper = keyMapper;
         this.versionMapper = versionMapper;
         this.hierarchy = hierarchy;
@@ -82,13 +81,9 @@ public class CryptoServiceImpl implements CryptoService {
         this.maxAadBytes = properties.maxAadBytes();
     }
 
-    @AuditLog(action = "CRYPTO_ENCRYPT", level = AuditLevelEnum.L1, resourceType = "KEY",
-            resourceId = "#result.meta().keyId().toString()",
-            ownerId = "#audit.findKeyOwnerId(#result.meta().keyId())",
-            adminOverride = "#audit.isAdminOverride(#actor, #audit.findKeyOwnerId(#result.meta().keyId()))",
-            detail = "{'keyVersion': #result.meta().keyVersion(), "
-                    + "'plaintextBytes': #result.meta().plaintextBytes(), "
-                    + "'envelopeBytes': #result.meta().envelopeBytes(), 'alg': #result.meta().alg()}")
+    @AuditLog(action = "CRYPTO_ENCRYPT", level = AuditLevelEnum.L1, resourceType = "KEY", resourceId = "#result.meta().keyId().toString()", ownerId = "#audit.findKeyOwnerId(#result.meta().keyId())", adminOverride = "#audit.isAdminOverride(#actor, #audit.findKeyOwnerId(#result.meta().keyId()))", detail = "{'keyVersion': #result.meta().keyVersion(), "
+            + "'plaintextBytes': #result.meta().plaintextBytes(), "
+            + "'envelopeBytes': #result.meta().envelopeBytes(), 'alg': #result.meta().alg()}")
     @Transactional
     public EncryptResponse encrypt(EncryptRequest request) {
         CryptoAccess access = authorizeAccess(request.keyId(), "CRYPTO_ENCRYPT");
@@ -133,12 +128,8 @@ public class CryptoServiceImpl implements CryptoService {
         }
     }
 
-    @AuditLog(action = "CRYPTO_DECRYPT", level = AuditLevelEnum.L1, resourceType = "KEY",
-            resourceId = "#result.meta().keyId().toString()",
-            ownerId = "#audit.findKeyOwnerId(#result.meta().keyId())",
-            adminOverride = "#audit.isAdminOverride(#actor, #audit.findKeyOwnerId(#result.meta().keyId()))",
-            detail = "{'keyVersion': #result.meta().keyVersion(), "
-                    + "'plaintextBytes': #result.meta().plaintextBytes()}")
+    @AuditLog(action = "CRYPTO_DECRYPT", level = AuditLevelEnum.L1, resourceType = "KEY", resourceId = "#result.meta().keyId().toString()", ownerId = "#audit.findKeyOwnerId(#result.meta().keyId())", adminOverride = "#audit.isAdminOverride(#actor, #audit.findKeyOwnerId(#result.meta().keyId()))", detail = "{'keyVersion': #result.meta().keyVersion(), "
+            + "'plaintextBytes': #result.meta().plaintextBytes()}")
     @Transactional
     public DecryptResponse decrypt(DecryptRequest request) {
         byte[] raw = decodeBase64(request.envelope(), maxPayloadBytes + EnvelopeCodec.TOTAL_OVERHEAD,
@@ -182,12 +173,8 @@ public class CryptoServiceImpl implements CryptoService {
         }
     }
 
-    @AuditLog(action = "CRYPTO_SIGN", level = AuditLevelEnum.L1, resourceType = "KEY",
-            resourceId = "#result.meta().keyId().toString()",
-            ownerId = "#audit.findKeyOwnerId(#result.meta().keyId())",
-            adminOverride = "#audit.isAdminOverride(#actor, #audit.findKeyOwnerId(#result.meta().keyId()))",
-            detail = "{'keyVersion': #result.meta().keyVersion(), "
-                    + "'messageBytes': #audit.getBase64DecodedLength(#p0.message())}")
+    @AuditLog(action = "CRYPTO_SIGN", level = AuditLevelEnum.L1, resourceType = "KEY", resourceId = "#result.meta().keyId().toString()", ownerId = "#audit.findKeyOwnerId(#result.meta().keyId())", adminOverride = "#audit.isAdminOverride(#actor, #audit.findKeyOwnerId(#result.meta().keyId()))", detail = "{'keyVersion': #result.meta().keyVersion(), "
+            + "'messageBytes': #audit.getBase64DecodedLength(#p0.message())}")
     @Transactional
     public SignResponse sign(SignRequest request) {
         CryptoAccess access = authorizeAccess(request.keyId(), "CRYPTO_SIGN");
@@ -217,12 +204,8 @@ public class CryptoServiceImpl implements CryptoService {
         }
     }
 
-    @AuditLog(action = "CRYPTO_VERIFY", level = AuditLevelEnum.L1, resourceType = "KEY",
-            resourceId = "#result.meta().keyId().toString()",
-            ownerId = "#audit.findKeyOwnerId(#result.meta().keyId())",
-            adminOverride = "#audit.isAdminOverride(#actor, #audit.findKeyOwnerId(#result.meta().keyId()))",
-            detail = "{'keyVersion': #result.meta().keyVersion(), 'valid': #result.valid(), "
-                    + "'messageBytes': #audit.getBase64DecodedLength(#p0.message())}")
+    @AuditLog(action = "CRYPTO_VERIFY", level = AuditLevelEnum.L1, resourceType = "KEY", resourceId = "#result.meta().keyId().toString()", ownerId = "#audit.findKeyOwnerId(#result.meta().keyId())", adminOverride = "#audit.isAdminOverride(#actor, #audit.findKeyOwnerId(#result.meta().keyId()))", detail = "{'keyVersion': #result.meta().keyVersion(), 'valid': #result.valid(), "
+            + "'messageBytes': #audit.getBase64DecodedLength(#p0.message())}")
     @Transactional
     public VerifyResponse verify(VerifyRequest request) {
         CryptoAccess access = authorizeAccess(request.keyId(), "CRYPTO_VERIFY");
@@ -339,7 +322,8 @@ public class CryptoServiceImpl implements CryptoService {
         boolean allowed = Arrays.stream(key.getPurposes().split(",")).map(String::trim)
                 .anyMatch(purpose::equals);
         if (!allowed) {
-            throw createDeniedException(access, action, ErrorCodeEnum.UNSUPPORTED, AuditLevelEnum.L3, Map.of("purpose", purpose));
+            throw createDeniedException(access, action, ErrorCodeEnum.UNSUPPORTED, AuditLevelEnum.L3,
+                    Map.of("purpose", purpose));
         }
     }
 
@@ -374,7 +358,7 @@ public class CryptoServiceImpl implements CryptoService {
     }
 
     private Denial createDenial(CryptoAccess access, String action, ErrorCodeEnum code, AuditLevelEnum level,
-                          Map<String, Object> detail) {
+            Map<String, Object> detail) {
         return new Denial(access.actor(), level, action, "KEY", access.key().getId().toString(),
                 access.key().getOwnerId(), access.adminOverride(), code.code(),
                 enrichAuditDetail(access.actor(), detail));
@@ -401,13 +385,15 @@ public class CryptoServiceImpl implements CryptoService {
         };
     }
 
-    private DeniedException createDeniedException(CryptoAccess access, String action, ErrorCodeEnum code, AuditLevelEnum level,
-                                   Map<String, Object> detail) {
+    private DeniedException createDeniedException(CryptoAccess access, String action, ErrorCodeEnum code,
+            AuditLevelEnum level,
+            Map<String, Object> detail) {
         return new DeniedException(code, code.defaultDetail(), createDenial(access, action, code, level, detail));
     }
 
     private SignMetadata createSignMetadata(UUID keyId, int keyVersion, byte[] message) {
-        return new SignMetadata("SM2-SM3", keyId, keyVersion, toHex(engine.computeSm3Digest(message)), CryptoEngine.SM2_USER_ID);
+        return new SignMetadata("SM2-SM3", keyId, keyVersion, toHex(engine.computeSm3Digest(message)),
+                CryptoEngine.SM2_USER_ID);
     }
 
     private static String toHex(byte[] bytes) {

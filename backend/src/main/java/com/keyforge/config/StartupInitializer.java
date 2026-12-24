@@ -3,19 +3,21 @@
  */
 package com.keyforge.config;
 
-import com.keyforge.security.PasswordHasher;
-import com.keyforge.config.properties.KeyForgeProperties;
-import com.keyforge.mapper.UserMapper;
-import com.keyforge.pojo.entity.UserDO;
-import com.keyforge.service.KeyHierarchyService;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
+
+import com.keyforge.config.properties.KeyForgeProperties;
+import com.keyforge.mapper.UserMapper;
+import com.keyforge.pojo.entity.UserDO;
+import com.keyforge.security.PasswordHasher;
+import com.keyforge.service.KeyHierarchyService;
 
 @Component
 public class StartupInitializer implements ApplicationRunner {
@@ -29,7 +31,7 @@ public class StartupInitializer implements ApplicationRunner {
     private final Clock clock;
 
     public StartupInitializer(KeyHierarchyService keyHierarchyService, UserMapper userMapper,
-                              PasswordHasher passwordHasher, KeyForgeProperties properties, Clock clock) {
+            PasswordHasher passwordHasher, KeyForgeProperties properties, Clock clock) {
         this.keyHierarchyService = keyHierarchyService;
         this.userMapper = userMapper;
         this.passwordHasher = passwordHasher;

@@ -3,14 +3,16 @@
  */
 package com.keyforge.mapper;
 
-import com.keyforge.pojo.entity.KeyDO;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+
+import com.keyforge.pojo.entity.KeyDO;
 
 public interface KeyMapper {
 
@@ -33,11 +35,11 @@ public interface KeyMapper {
 
     @Update("UPDATE crypto_key SET active_version = #{version}, updated_at = #{now} WHERE id = #{id}")
     int updateActiveVersion(@Param("id") UUID id, @Param("version") int version,
-                            @Param("now") Instant now);
+            @Param("now") Instant now);
 
     @Update("UPDATE crypto_key SET quota_limit = #{limit}, quota_cap = #{cap}, updated_at = #{now} WHERE id = #{id}")
     int updateKeyQuota(@Param("id") UUID id, @Param("limit") long limit, @Param("cap") long cap,
-                    @Param("now") Instant now);
+            @Param("now") Instant now);
 
     @Update("""
             UPDATE crypto_key
@@ -47,9 +49,9 @@ public interface KeyMapper {
     int consumeQuota(UUID id);
 
     List<KeyDO> listPage(@Param("state") String state, @Param("type") String type,
-                         @Param("ownerId") UUID ownerId, @Param("limit") int limit,
-                         @Param("offset") long offset);
+            @Param("ownerId") UUID ownerId, @Param("limit") int limit,
+            @Param("offset") long offset);
 
     long countAllKeys(@Param("state") String state, @Param("type") String type,
-                  @Param("ownerId") UUID ownerId);
+            @Param("ownerId") UUID ownerId);
 }

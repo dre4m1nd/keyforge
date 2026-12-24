@@ -3,16 +3,13 @@
  */
 package com.keyforge.service;
 
-import com.keyforge.pojo.vo.AppVO;
-import com.keyforge.pojo.request.CreateAppRequest;
-import com.keyforge.pojo.request.CreateCredentialRequest;
-import com.keyforge.pojo.response.CredentialSecretResponse;
-import com.keyforge.pojo.vo.CredentialVO;
-import com.keyforge.pojo.request.GrantRequest;
-import com.keyforge.pojo.request.UpdateAppRequest;
-import com.keyforge.pojo.request.UpdateCredentialRequest;
 import java.util.List;
 import java.util.UUID;
+
+import com.keyforge.pojo.request.*;
+import com.keyforge.pojo.response.CredentialSecretResponse;
+import com.keyforge.pojo.vo.AppVO;
+import com.keyforge.pojo.vo.CredentialVO;
 
 public interface AppService {
 

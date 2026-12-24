@@ -3,16 +3,17 @@
  */
 package com.keyforge.security;
 
-import com.keyforge.common.Actor;
-import com.keyforge.pojo.entity.UserDO;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-import com.keyforge.mapper.UserMapper;
-import com.keyforge.common.exception.ApiException;
-
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
+
 import org.springframework.stereotype.Component;
+
+import com.keyforge.common.Actor;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.mapper.UserMapper;
+import com.keyforge.pojo.entity.UserDO;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
 
 @Component
 public class ActorProvider {

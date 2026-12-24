@@ -3,17 +3,19 @@
  */
 package com.keyforge.config;
 
+import java.util.List;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
 import com.keyforge.config.interceptor.DataPlaneAuthInterceptor;
 import com.keyforge.config.interceptor.MustChangePasswordInterceptor;
 import com.keyforge.config.properties.KeyForgeProperties;
 
 import cn.dev33.satoken.interceptor.SaInterceptor;
 import cn.dev33.satoken.stp.StpUtil;
-import java.util.List;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
-import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -23,8 +25,8 @@ public class WebConfig implements WebMvcConfigurer {
     private final List<String> corsOrigins;
 
     public WebConfig(MustChangePasswordInterceptor mustChangePasswordInterceptor,
-                     DataPlaneAuthInterceptor dataPlaneAuthInterceptor,
-                     KeyForgeProperties properties) {
+            DataPlaneAuthInterceptor dataPlaneAuthInterceptor,
+            KeyForgeProperties properties) {
         this.mustChangePasswordInterceptor = mustChangePasswordInterceptor;
         this.dataPlaneAuthInterceptor = dataPlaneAuthInterceptor;
         this.corsOrigins = properties.corsOrigins();

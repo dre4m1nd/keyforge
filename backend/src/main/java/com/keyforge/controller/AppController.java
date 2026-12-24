@@ -3,28 +3,17 @@
  */
 package com.keyforge.controller;
 
-import com.keyforge.pojo.vo.AppVO;
-import com.keyforge.service.AppService;
-import com.keyforge.pojo.request.CreateAppRequest;
-import com.keyforge.pojo.request.CreateCredentialRequest;
-import com.keyforge.pojo.response.CredentialSecretResponse;
-import com.keyforge.pojo.vo.CredentialVO;
-import com.keyforge.pojo.request.GrantRequest;
-import com.keyforge.pojo.request.UpdateAppRequest;
-import com.keyforge.pojo.request.UpdateCredentialRequest;
 import java.util.List;
 import java.util.UUID;
+
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import com.keyforge.pojo.request.*;
+import com.keyforge.pojo.response.CredentialSecretResponse;
+import com.keyforge.pojo.vo.AppVO;
+import com.keyforge.pojo.vo.CredentialVO;
+import com.keyforge.service.AppService;
 
 @RestController
 @RequestMapping("/api/v1/apps")
@@ -78,7 +67,7 @@ public class AppController {
 
     @PutMapping("/{id}/grants/{keyId}")
     public AppVO saveAppGrant(@PathVariable UUID id, @PathVariable UUID keyId,
-                            @RequestBody GrantRequest request) {
+            @RequestBody GrantRequest request) {
         return appService.saveAppGrant(id, keyId, request);
     }
 

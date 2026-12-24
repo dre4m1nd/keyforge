@@ -8,6 +8,6 @@ import java.util.List;
 import java.util.UUID;
 
 public record AppVO(UUID id, UUID ownerId, String ownerUsername, String name, String description,
-                      String state, List<GrantVO> grants, List<CredentialVO> credentials,
-                      Instant createdAt, Instant updatedAt) {
+        String state, List<GrantVO> grants, List<CredentialVO> credentials,
+        Instant createdAt, Instant updatedAt) {
 }

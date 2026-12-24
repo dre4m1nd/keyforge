@@ -3,10 +3,12 @@
  */
 package com.keyforge.mapper;
 
-import com.keyforge.pojo.entity.AlgorithmPolicyDO;
 import java.util.List;
+
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+
+import com.keyforge.pojo.entity.AlgorithmPolicyDO;
 
 public interface AlgorithmPolicyMapper {
 

@@ -3,12 +3,6 @@
  */
 package com.keyforge.service.impl;
 
-import com.keyforge.service.KeyHierarchyService;
-import com.keyforge.pojo.entity.KekDO;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-import com.keyforge.mapper.KekMapper;
-import com.keyforge.common.exception.ApiException;
-import com.keyforge.security.MasterKeyProvider;
 import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -18,9 +12,11 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+
 import org.bouncycastle.asn1.gm.GMNamedCurves;
 import org.bouncycastle.asn1.x9.X9ECParameters;
 import org.bouncycastle.crypto.AsymmetricCipherKeyPair;
@@ -32,6 +28,13 @@ import org.bouncycastle.crypto.params.ECPublicKeyParameters;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.bouncycastle.util.BigIntegers;
 import org.springframework.stereotype.Service;
+
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.mapper.KekMapper;
+import com.keyforge.pojo.entity.KekDO;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+import com.keyforge.security.MasterKeyProvider;
+import com.keyforge.service.KeyHierarchyService;
 
 /**
  * 密钥层级服务实现：负责 KEK 的初始化与按版本解包，以及用户密钥材料的生成、
@@ -56,13 +59,13 @@ public class KeyHierarchyServiceImpl implements KeyHierarchyService {
     /**
      * 创建密钥层级服务，并确保 BouncyCastle 密码提供者已注册。
      *
-     * @param kekMapper          KEK 持久化访问器
-     * @param masterKeyProvider  主密钥与派生密钥提供器
-     * @param randomSource       安全随机数来源
-     * @param clock              统一时钟
+     * @param kekMapper         KEK 持久化访问器
+     * @param masterKeyProvider 主密钥与派生密钥提供器
+     * @param randomSource      安全随机数来源
+     * @param clock             统一时钟
      */
     public KeyHierarchyServiceImpl(KekMapper kekMapper, MasterKeyProvider masterKeyProvider,
-                               RandomSource randomSource, Clock clock) {
+            RandomSource randomSource, Clock clock) {
         this.kekMapper = kekMapper;
         this.masterKeyProvider = masterKeyProvider;
         this.randomSource = randomSource;
@@ -75,7 +78,8 @@ public class KeyHierarchyServiceImpl implements KeyHierarchyService {
     /**
      * 确保系统中存在唯一的 ACTIVE KEK，并返回其版本号。
      *
-     * <p>首次调用时生成 16 字节随机 KEK，使用主密钥派生的 {@code kekWrapKey} 做 SM4-GCM
+     * <p>
+     * 首次调用时生成 16 字节随机 KEK，使用主密钥派生的 {@code kekWrapKey} 做 SM4-GCM
      * 包裹后写入 {@code kek} 表；后续调用直接复用已经存在的 ACTIVE 版本。方法加锁以保证
      * 同一实例内的初始化不会并发执行。
      *
@@ -116,7 +120,8 @@ public class KeyHierarchyServiceImpl implements KeyHierarchyService {
     /**
      * 按密钥类型生成新的密钥材料。
      *
-     * <p>对称类型生成 16 字节 SM4 密钥，不返回公钥材料；非对称类型在 SM2P256V1 曲线上
+     * <p>
+     * 对称类型生成 16 字节 SM4 密钥，不返回公钥材料；非对称类型在 SM2P256V1 曲线上
      * 生成密钥对，返回 32 字节私钥标量和未压缩公钥点。
      *
      * @param type 密钥类型，支持 {@code SYMMETRIC} 和 {@code ASYMMETRIC}
@@ -145,19 +150,21 @@ public class KeyHierarchyServiceImpl implements KeyHierarchyService {
     /**
      * 使用指定版本的 KEK 包裹用户密钥材料。
      *
-     * <p>先用主密钥派生的包裹密钥解出 {@code kekVersion} 对应的 KEK，再用 SM4-GCM
+     * <p>
+     * 先用主密钥派生的包裹密钥解出 {@code kekVersion} 对应的 KEK，再用 SM4-GCM
      * 加密传入的私钥材料。AAD 绑定 keyId、密钥版本、类型和算法标识，防止密文被
      * 移植到其他密钥或版本；方法结束时清零临时 KEK。
      *
-     * @param keyId       密钥 UUID
-     * @param version     密钥版本号
-     * @param type        密钥类型
-     * @param algId       算法标识
-     * @param material    待包裹的私钥材料
-     * @param kekVersion  使用的 KEK 版本
+     * @param keyId      密钥 UUID
+     * @param version    密钥版本号
+     * @param type       密钥类型
+     * @param algId      算法标识
+     * @param material   待包裹的私钥材料
+     * @param kekVersion 使用的 KEK 版本
      * @return 包裹后的 blob 及其对应的 KEK 版本
      */
-    public WrappedMaterial wrapKeyMaterial(UUID keyId, int version, String type, int algId, byte[] material, int kekVersion) {
+    public WrappedMaterial wrapKeyMaterial(UUID keyId, int version, String type, int algId, byte[] material,
+            int kekVersion) {
         byte[] kek = unwrapKeyEncryptionKey(kekVersion);
         byte[] nonce = randomSource.nextNonce();
         byte[] aad = buildKeyMaterialAad(keyId, version, type, algId);
@@ -173,15 +180,16 @@ public class KeyHierarchyServiceImpl implements KeyHierarchyService {
     /**
      * 使用指定版本的 KEK 解开用户密钥材料。
      *
-     * <p>校验 blob 中的 nonce、密文和 GCM tag，并使用与包裹时相同的 AAD 验证
+     * <p>
+     * 校验 blob 中的 nonce、密文和 GCM tag，并使用与包裹时相同的 AAD 验证
      * keyId、版本、类型和算法绑定关系。解出的明文密钥材料仅返回给密码运算调用方。
      *
-     * @param keyId       密钥 UUID
-     * @param version     密钥版本号
-     * @param type        密钥类型
-     * @param algId       算法标识
-     * @param blob        {@code nonce + ciphertext + tag} 形式的包裹密文
-     * @param kekVersion  使用的 KEK 版本
+     * @param keyId      密钥 UUID
+     * @param version    密钥版本号
+     * @param type       密钥类型
+     * @param algId      算法标识
+     * @param blob       {@code nonce + ciphertext + tag} 形式的包裹密文
+     * @param kekVersion 使用的 KEK 版本
      * @return 解包后的明文密钥材料
      * @throws ApiException blob 格式或完整性校验失败时抛出 {@code KF-3002}
      */
@@ -220,7 +228,8 @@ public class KeyHierarchyServiceImpl implements KeyHierarchyService {
     /**
      * 构造用户密钥材料包裹时使用的 28 字节 AAD。
      *
-     * <p>格式为 {@code KFWRAP(6B) + keyId(16B) + version(4B) + type(1B) + algId(1B)}，
+     * <p>
+     * 格式为 {@code KFWRAP(6B) + keyId(16B) + version(4B) + type(1B) + algId(1B)}，
      * 用于把密文绑定到具体的密钥版本和算法。
      *
      * @return AAD 字节数组
@@ -240,10 +249,10 @@ public class KeyHierarchyServiceImpl implements KeyHierarchyService {
     /**
      * 使用 SM4-GCM 加密并返回 {@code nonce + ciphertext + tag} 格式的结果。
      *
-     * @param key        SM4 密钥
-     * @param nonce      12 字节 nonce
-     * @param aad        附加认证数据
-     * @param plaintext  明文
+     * @param key       SM4 密钥
+     * @param nonce     12 字节 nonce
+     * @param aad       附加认证数据
+     * @param plaintext 明文
      * @return 包含 nonce、密文和 16 字节 GCM tag 的 blob
      * @throws ApiException 加密执行失败时抛出 {@code KF-5001}
      */
@@ -264,12 +273,13 @@ public class KeyHierarchyServiceImpl implements KeyHierarchyService {
     /**
      * 使用 SM4-GCM 解密 {@code nonce + ciphertext + tag} 格式的 blob。
      *
-     * <p>nonce 取 blob 前 12 字节，剩余部分作为密文和 tag 一并交给 GCM 验证；
+     * <p>
+     * nonce 取 blob 前 12 字节，剩余部分作为密文和 tag 一并交给 GCM 验证；
      * AAD 必须与加密时完全一致。
      *
-     * @param key   SM4 密钥
-     * @param aad   附加认证数据
-     * @param blob  包裹密文
+     * @param key  SM4 密钥
+     * @param aad  附加认证数据
+     * @param blob 包裹密文
      * @return 解密后的明文
      * @throws ApiException blob 过短、GCM 校验失败或解密失败时抛出 {@code KF-3002}
      */

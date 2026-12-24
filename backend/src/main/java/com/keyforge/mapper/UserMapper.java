@@ -3,14 +3,16 @@
  */
 package com.keyforge.mapper;
 
-import com.keyforge.pojo.entity.UserDO;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
+
+import com.keyforge.pojo.entity.UserDO;
 
 public interface UserMapper {
 
@@ -41,7 +43,7 @@ public interface UserMapper {
             WHERE id = #{id}
             """)
     int incrementFailedAttempts(@Param("id") UUID id, @Param("threshold") int threshold,
-                         @Param("lockUntil") Instant lockUntil, @Param("now") Instant now);
+            @Param("lockUntil") Instant lockUntil, @Param("now") Instant now);
 
     @Update("""
             UPDATE app_user
@@ -56,7 +58,7 @@ public interface UserMapper {
             WHERE id = #{id}
             """)
     int updatePassword(@Param("id") UUID id, @Param("passwordHash") String passwordHash,
-                       @Param("now") Instant now);
+            @Param("now") Instant now);
 
     @Select("""
             <script>
@@ -70,7 +72,7 @@ public interface UserMapper {
             </script>
             """)
     List<UserDO> listPage(@Param("role") String role, @Param("state") String state,
-                       @Param("limit") int limit, @Param("offset") long offset);
+            @Param("limit") int limit, @Param("offset") long offset);
 
     @Select("""
             <script>
@@ -89,8 +91,8 @@ public interface UserMapper {
             WHERE id = #{id}
             """)
     int updateBanState(@Param("id") UUID id, @Param("state") String state,
-                       @Param("bannedAt") Instant bannedAt, @Param("banReason") String banReason,
-                       @Param("now") Instant now);
+            @Param("bannedAt") Instant bannedAt, @Param("banReason") String banReason,
+            @Param("now") Instant now);
 
     @Update("UPDATE app_user SET quota_limit = #{limit}, updated_at = #{now} WHERE id = #{id}")
     int updateQuotaLimit(@Param("id") UUID id, @Param("limit") long limit, @Param("now") Instant now);

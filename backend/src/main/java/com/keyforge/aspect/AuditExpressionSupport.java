@@ -3,6 +3,13 @@
  */
 package com.keyforge.aspect;
 
+import java.util.Arrays;
+import java.util.Base64;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.stereotype.Component;
+
 import com.keyforge.common.Actor;
 import com.keyforge.mapper.AppCredentialMapper;
 import com.keyforge.mapper.AppGrantMapper;
@@ -12,11 +19,6 @@ import com.keyforge.pojo.entity.AppCredentialDO;
 import com.keyforge.pojo.entity.AppDO;
 import com.keyforge.pojo.entity.KeyDO;
 import com.keyforge.pojo.vo.UserVO;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.List;
-import java.util.UUID;
-import org.springframework.stereotype.Component;
 
 @Component("auditExpr")
 public class AuditExpressionSupport {
@@ -27,7 +29,7 @@ public class AuditExpressionSupport {
     private final AppCredentialMapper credentialMapper;
 
     public AuditExpressionSupport(KeyMapper keyMapper, AppMapper appMapper, AppGrantMapper grantMapper,
-                                  AppCredentialMapper credentialMapper) {
+            AppCredentialMapper credentialMapper) {
         this.keyMapper = keyMapper;
         this.appMapper = appMapper;
         this.grantMapper = grantMapper;

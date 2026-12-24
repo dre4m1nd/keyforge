@@ -29,7 +29,15 @@ scripts/test-api.sh
 - 管理员创建 AUDITOR（首次登录 `KF-1003`）、改密后登录、用户额度、禁止封禁 ADMIN；
 - 销毁确认与销毁后 `KF-2003`；AUDITOR 创建密钥 403。
 
-**尚未纳入 smoke 自动化的范围**：接口接入（应用/凭证/授权/数据面应用凭证调用与吊销）、公钥导出接口、10 次失败登录锁定计时路径、错误签名 `valid=false`。这些当前通过 `README.md` 记录的手工 curl 验证。
+**安全测试（`security.test.js`）**：覆盖令牌伪造/注销、角色越权、跨用户隔离、连续 10 次错误口令锁定、信封篡改/AAD 错配/截断、载荷上限与畸形 JSON、SM2 公钥导出与错误签名、应用/凭证/授权端到端（未授权 404、缺权限 403、吊销/暂停后 401、最多 2 个活跃凭证）以及跨用户应用/凭证访问。
+
+```bash
+cd tests/api
+KEYFORGE_ADMIN_PASSWORD='...' KEYFORGE_BASE_URL=http://127.0.0.1:8080 \
+  node --test --test-concurrency=1 security.test.js
+```
+
+原始测试输出归档在 `testdata/`（见 `testdata/README.md`）。
 
 ## 并发脚本（`concurrency.js`）
 

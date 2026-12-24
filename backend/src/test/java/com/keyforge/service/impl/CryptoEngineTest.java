@@ -3,16 +3,15 @@
  */
 package com.keyforge.service.impl;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import com.keyforge.common.exception.ApiException;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+
 import org.junit.jupiter.api.Test;
+
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
 
 class CryptoEngineTest {
 
@@ -26,7 +25,7 @@ class CryptoEngineTest {
         Arrays.fill(nonce, (byte) 0x42);
         byte[] aad = "archive-1".getBytes(StandardCharsets.UTF_8);
 
-        for (byte[] plaintext : new byte[][]{new byte[0], "hello keyforge".getBytes(StandardCharsets.UTF_8)}) {
+        for (byte[] plaintext : new byte[][] { new byte[0], "hello keyforge".getBytes(StandardCharsets.UTF_8) }) {
             byte[] ciphertextAndTag = engine.encrypt(dek, nonce, aad, plaintext);
             assertEquals(plaintext.length + 16, ciphertextAndTag.length);
             byte[] ciphertext = Arrays.copyOfRange(ciphertextAndTag, 0, plaintext.length);

@@ -4,6 +4,7 @@
 package com.keyforge.service.impl;
 
 import java.security.SecureRandom;
+
 import org.springframework.stereotype.Component;
 
 @Component

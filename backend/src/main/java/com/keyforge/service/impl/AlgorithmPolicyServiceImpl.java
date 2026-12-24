@@ -3,23 +3,24 @@
  */
 package com.keyforge.service.impl;
 
-import com.keyforge.annotation.AuditLog;
-import com.keyforge.service.AlgorithmPolicyService;
-import com.keyforge.pojo.entity.AlgorithmPolicyDO;
-import com.keyforge.mapper.AlgorithmPolicyMapper;
-import com.keyforge.pojo.vo.AlgorithmVO;
-import com.keyforge.pojo.enums.AuditLevelEnum;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-import com.keyforge.security.ActorProvider;
-import com.keyforge.common.Actor;
-import com.keyforge.common.exception.ApiException;
-
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.keyforge.annotation.AuditLog;
+import com.keyforge.common.Actor;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.mapper.AlgorithmPolicyMapper;
+import com.keyforge.pojo.entity.AlgorithmPolicyDO;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+import com.keyforge.pojo.vo.AlgorithmVO;
+import com.keyforge.security.ActorProvider;
+import com.keyforge.service.AlgorithmPolicyService;
 
 @Service
 public class AlgorithmPolicyServiceImpl implements AlgorithmPolicyService {
@@ -48,9 +49,7 @@ public class AlgorithmPolicyServiceImpl implements AlgorithmPolicyService {
         return row != null && row.isEnabled();
     }
 
-    @AuditLog(action = "ALGORITHM_POLICY", level = AuditLevelEnum.L3, resourceType = "ALGORITHM",
-            resourceId = "#p0",
-            detail = "{'enabled': #p1, 'reason': #p2.trim()}")
+    @AuditLog(action = "ALGORITHM_POLICY", level = AuditLevelEnum.L3, resourceType = "ALGORITHM", resourceId = "#p0", detail = "{'enabled': #p1, 'reason': #p2.trim()}")
     @Transactional
     public AlgorithmVO updateAlgorithmPolicy(String algorithm, boolean enabled, String reason) {
         if (!SUPPORTED.contains(algorithm)) {

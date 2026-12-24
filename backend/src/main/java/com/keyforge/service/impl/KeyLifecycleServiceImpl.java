@@ -3,37 +3,37 @@
  */
 package com.keyforge.service.impl;
 
-import com.keyforge.annotation.AuditLog;
-import com.keyforge.common.*;
-import com.keyforge.common.exception.ApiException;
-import com.keyforge.common.exception.DeniedException;
-import com.keyforge.config.properties.KeyForgeProperties;
-import com.keyforge.service.AlgorithmPolicyService;
-import com.keyforge.service.KeyHierarchyService;
-import com.keyforge.service.KeyLifecycleService;
-import com.keyforge.pojo.entity.KeyDO;
-import com.keyforge.pojo.entity.KeyVersionDO;
-import com.keyforge.mapper.KeyMapper;
-import com.keyforge.mapper.KeyVersionMapper;
-import com.keyforge.pojo.enums.AuditLevelEnum;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-import com.keyforge.security.ActorProvider;
-import com.keyforge.mapper.UserMapper;
-import com.keyforge.pojo.entity.UserDO;
-import com.keyforge.pojo.request.CreateKeyRequest;
-import com.keyforge.pojo.response.KeyResponse;
-import com.keyforge.pojo.vo.KeyVersionVO;
-import com.keyforge.pojo.vo.KeyVO;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
+
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.keyforge.annotation.AuditLog;
+import com.keyforge.common.Actor;
+import com.keyforge.common.Denial;
+import com.keyforge.common.PageResponse;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.common.exception.DeniedException;
+import com.keyforge.config.properties.KeyForgeProperties;
+import com.keyforge.mapper.KeyMapper;
+import com.keyforge.mapper.KeyVersionMapper;
+import com.keyforge.mapper.UserMapper;
+import com.keyforge.pojo.entity.KeyDO;
+import com.keyforge.pojo.entity.KeyVersionDO;
+import com.keyforge.pojo.entity.UserDO;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+import com.keyforge.pojo.request.CreateKeyRequest;
+import com.keyforge.pojo.response.KeyResponse;
+import com.keyforge.pojo.vo.KeyVO;
+import com.keyforge.pojo.vo.KeyVersionVO;
+import com.keyforge.security.ActorProvider;
+import com.keyforge.service.AlgorithmPolicyService;
+import com.keyforge.service.KeyHierarchyService;
+import com.keyforge.service.KeyLifecycleService;
 
 @Service
 public class KeyLifecycleServiceImpl implements KeyLifecycleService {
@@ -51,9 +51,9 @@ public class KeyLifecycleServiceImpl implements KeyLifecycleService {
     private final Clock clock;
 
     public KeyLifecycleServiceImpl(KeyMapper keyMapper, KeyVersionMapper versionMapper,
-                               KeyHierarchyService hierarchy, AlgorithmPolicyService algorithmPolicy,
-                               UserMapper userMapper, ActorProvider actorProvider,
-                               KeyForgeProperties properties, Clock clock) {
+            KeyHierarchyService hierarchy, AlgorithmPolicyService algorithmPolicy,
+            UserMapper userMapper, ActorProvider actorProvider,
+            KeyForgeProperties properties, Clock clock) {
         this.keyMapper = keyMapper;
         this.versionMapper = versionMapper;
         this.hierarchy = hierarchy;
@@ -64,13 +64,9 @@ public class KeyLifecycleServiceImpl implements KeyLifecycleService {
         this.clock = clock;
     }
 
-    @AuditLog(action = "KEY_CREATE", level = AuditLevelEnum.L2, resourceType = "KEY",
-            resourceId = "#result.key().id().toString()",
-            ownerId = "#result.key().ownerId()",
-            adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())",
-            detail = "{'name': #result.key().name(), 'type': #result.key().type(), "
-                    + "'algorithm': #result.key().algorithm(), 'quotaLimit': #result.key().quotaLimit(), "
-                    + "'quotaCap': #result.key().quotaCap()}")
+    @AuditLog(action = "KEY_CREATE", level = AuditLevelEnum.L2, resourceType = "KEY", resourceId = "#result.key().id().toString()", ownerId = "#result.key().ownerId()", adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())", detail = "{'name': #result.key().name(), 'type': #result.key().type(), "
+            + "'algorithm': #result.key().algorithm(), 'quotaLimit': #result.key().quotaLimit(), "
+            + "'quotaCap': #result.key().quotaCap()}")
     @Transactional
     public KeyResponse createKey(CreateKeyRequest request) {
         Actor actor = actorProvider.getCurrentActor();
@@ -143,7 +139,7 @@ public class KeyLifecycleServiceImpl implements KeyLifecycleService {
         String safeType = trimToNull(type);
         long total = keyMapper.countAllKeys(safeState, safeType, effectiveOwner);
         var items = keyMapper.listPage(safeState, safeType, effectiveOwner, safeSize,
-                        (long) safePage * safeSize)
+                (long) safePage * safeSize)
                 .stream().map(this::toKeyVO).toList();
         return new PageResponse<>(items, safePage, safeSize, total);
     }
@@ -158,11 +154,7 @@ public class KeyLifecycleServiceImpl implements KeyLifecycleService {
                 .toList();
     }
 
-    @AuditLog(action = "KEY_ROTATE", level = AuditLevelEnum.L2, resourceType = "KEY",
-            resourceId = "#result.key().id().toString()",
-            ownerId = "#result.key().ownerId()",
-            adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())",
-            detail = "{'version': #result.key().activeVersion()}")
+    @AuditLog(action = "KEY_ROTATE", level = AuditLevelEnum.L2, resourceType = "KEY", resourceId = "#result.key().id().toString()", ownerId = "#result.key().ownerId()", adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())", detail = "{'version': #result.key().activeVersion()}")
     @Transactional
     public KeyResponse rotateKey(UUID keyId) {
         Actor actor = actorProvider.getCurrentActor();
@@ -176,7 +168,8 @@ public class KeyLifecycleServiceImpl implements KeyLifecycleService {
         }
         int newVersion = versionMapper.getMaxVersion(keyId) + 1;
         int algId = "SYMMETRIC".equals(key.getType())
-                ? KeyHierarchyService.ALG_SM4_GCM_128 : KeyHierarchyService.ALG_SM2;
+                ? KeyHierarchyService.ALG_SM4_GCM_128
+                : KeyHierarchyService.ALG_SM2;
         int kekVersion = hierarchy.ensureKeyEncryptionKey();
         KeyHierarchyService.GeneratedMaterial material = hierarchy.generateKeyMaterial(key.getType());
         KeyHierarchyService.WrappedMaterial wrapped;
@@ -199,11 +192,7 @@ public class KeyLifecycleServiceImpl implements KeyLifecycleService {
         return createKeyResponse(keyId);
     }
 
-    @AuditLog(action = "KEY_ROLLBACK", level = AuditLevelEnum.L2, resourceType = "KEY",
-            resourceId = "#result.key().id().toString()",
-            ownerId = "#result.key().ownerId()",
-            adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())",
-            detail = "{'version': #p1, 'reason': #p2 == null ? '' : #p2}")
+    @AuditLog(action = "KEY_ROLLBACK", level = AuditLevelEnum.L2, resourceType = "KEY", resourceId = "#result.key().id().toString()", ownerId = "#result.key().ownerId()", adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())", detail = "{'version': #p1, 'reason': #p2 == null ? '' : #p2}")
     @Transactional
     public KeyResponse rollbackKey(UUID keyId, int version, String reason) {
         Actor actor = actorProvider.getCurrentActor();
@@ -226,11 +215,7 @@ public class KeyLifecycleServiceImpl implements KeyLifecycleService {
         return createKeyResponse(keyId);
     }
 
-    @AuditLog(action = "KEY_REVOKE", level = AuditLevelEnum.L3, resourceType = "KEY",
-            resourceId = "#result.key().id().toString()",
-            ownerId = "#result.key().ownerId()",
-            adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())",
-            detail = "{'reason': #p1.trim()}")
+    @AuditLog(action = "KEY_REVOKE", level = AuditLevelEnum.L3, resourceType = "KEY", resourceId = "#result.key().id().toString()", ownerId = "#result.key().ownerId()", adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())", detail = "{'reason': #p1.trim()}")
     @Transactional
     public KeyResponse revokeKey(UUID keyId, String reason) {
         validateReason(reason);
@@ -247,11 +232,7 @@ public class KeyLifecycleServiceImpl implements KeyLifecycleService {
         return createKeyResponse(keyId);
     }
 
-    @AuditLog(action = "KEY_DESTROY", level = AuditLevelEnum.L4, resourceType = "KEY",
-            resourceId = "#result.key().id().toString()",
-            ownerId = "#result.key().ownerId()",
-            adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())",
-            detail = "{'reason': #p1.trim()}")
+    @AuditLog(action = "KEY_DESTROY", level = AuditLevelEnum.L4, resourceType = "KEY", resourceId = "#result.key().id().toString()", ownerId = "#result.key().ownerId()", adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())", detail = "{'reason': #p1.trim()}")
     @Transactional
     public KeyResponse destroyKey(UUID keyId, String reason, String confirmName) {
         validateReason(reason);
@@ -272,11 +253,7 @@ public class KeyLifecycleServiceImpl implements KeyLifecycleService {
         return createKeyResponse(keyId);
     }
 
-    @AuditLog(action = "KEY_QUOTA_UPDATE", level = AuditLevelEnum.L2, resourceType = "KEY",
-            resourceId = "#result.key().id().toString()",
-            ownerId = "#result.key().ownerId()",
-            adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())",
-            detail = "{'limit': #result.key().quotaLimit(), 'cap': #result.key().quotaCap()}")
+    @AuditLog(action = "KEY_QUOTA_UPDATE", level = AuditLevelEnum.L2, resourceType = "KEY", resourceId = "#result.key().id().toString()", ownerId = "#result.key().ownerId()", adminOverride = "#audit.isAdminOverride(#actor, #result.key().ownerId())", detail = "{'limit': #result.key().quotaLimit(), 'cap': #result.key().quotaCap()}")
     @Transactional
     public KeyResponse updateKeyQuota(UUID keyId, Long limit, Long cap) {
         Actor actor = actorProvider.getCurrentActor();
@@ -346,8 +323,9 @@ public class KeyLifecycleServiceImpl implements KeyLifecycleService {
         throw createDeniedException(actor, action, key, ErrorCodeEnum.FORBIDDEN_ROLE, AuditLevelEnum.L4, Map.of());
     }
 
-    private DeniedException createDeniedException(Actor actor, String action, KeyDO key, ErrorCodeEnum code, AuditLevelEnum level,
-                                   Map<String, Object> detail) {
+    private DeniedException createDeniedException(Actor actor, String action, KeyDO key, ErrorCodeEnum code,
+            AuditLevelEnum level,
+            Map<String, Object> detail) {
         return new DeniedException(code, code.defaultDetail(),
                 new Denial(actor, level, action, "KEY", key.getId().toString(), key.getOwnerId(),
                         false, code.code(), detail));

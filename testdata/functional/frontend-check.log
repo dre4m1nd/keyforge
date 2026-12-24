@@ -1,0 +1,5 @@
+
+> keyforge-console@1.0.0 check
+> biome check src vite.config.ts
+
+Checked 46 files in 26ms. No fixes applied.

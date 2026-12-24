@@ -3,8 +3,9 @@
  */
 package com.keyforge.service;
 
-import com.keyforge.pojo.vo.AlgorithmVO;
 import java.util.List;
+
+import com.keyforge.pojo.vo.AlgorithmVO;
 
 public interface AlgorithmPolicyService {
 

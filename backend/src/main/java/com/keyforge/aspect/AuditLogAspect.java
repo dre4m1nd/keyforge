@@ -3,14 +3,10 @@
  */
 package com.keyforge.aspect;
 
-import com.keyforge.annotation.AuditLog;
-import com.keyforge.common.Actor;
-import com.keyforge.pojo.enums.AuditLevelEnum;
-import com.keyforge.security.ActorProvider;
-import com.keyforge.service.AuditService;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -21,6 +17,12 @@ import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
+
+import com.keyforge.annotation.AuditLog;
+import com.keyforge.common.Actor;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.security.ActorProvider;
+import com.keyforge.service.AuditService;
 
 @Aspect
 @Component
@@ -33,7 +35,7 @@ public class AuditLogAspect {
     private final ExpressionParser parser = new SpelExpressionParser();
 
     public AuditLogAspect(AuditService auditService, ActorProvider actorProvider,
-                          AuditExpressionSupport expressionSupport) {
+            AuditExpressionSupport expressionSupport) {
         this.auditService = auditService;
         this.actorProvider = actorProvider;
         this.expressionSupport = expressionSupport;
@@ -66,7 +68,8 @@ public class AuditLogAspect {
         Map<String, Object> detail = evaluateDetailExpression(postContext, auditLog.detail());
         detail = enrichAuditDetail(actor, detail);
 
-        AuditLevelEnum level = adminOverride ? AuditLevelEnum.max(auditLog.level(), AuditLevelEnum.L3) : auditLog.level();
+        AuditLevelEnum level = adminOverride ? AuditLevelEnum.max(auditLog.level(), AuditLevelEnum.L3)
+                : auditLog.level();
         auditService.recordAuditEvent(actor, level, auditLog.action(), auditLog.resourceType(), resourceId, ownerId,
                 adminOverride, "SUCCESS", null, detail);
         return result;

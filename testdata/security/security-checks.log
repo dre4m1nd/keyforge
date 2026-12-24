@@ -1,0 +1,20 @@
+PASS ST-01 forged token / logout invalidation
+PASS ST-02 role escalation rejected
+PASS ST-03 cross-user isolation | 404 KF-2002
+PASS ST-04 login lockout after 10 failures | KF-1004
+PASS ST-05/06 envelope tamper, AAD mismatch, truncation | KF-3002 / KF-3001
+PASS ST-07 oversized payload / malformed input | 413 KF-3004, 400 KF-3001
+PASS ST-08 SM2 public key export and invalid signature | valid=false
+PASS ST-12 credential secret shown once, not in list
+PASS ST-13/14 app grant, permission subset, cross-user denied
+PASS ST-13 credential/app revoke immediate | 401 KF-1002
+SUMMARY 10 security check groups passed, run=336cdee8
+✔ KeyForge security checks: authn, isolation, tamper, app access, lockout (3410.349138ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3478.666724

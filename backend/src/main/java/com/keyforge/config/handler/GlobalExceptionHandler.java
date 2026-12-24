@@ -3,18 +3,6 @@
  */
 package com.keyforge.config.handler;
 
-import com.keyforge.common.ApiProblem;
-import com.keyforge.pojo.enums.AuditLevelEnum;
-import com.keyforge.pojo.enums.ErrorCodeEnum;
-import com.keyforge.service.AuditService;
-import com.keyforge.security.ActorProvider;
-import com.keyforge.common.exception.ApiException;
-import com.keyforge.common.exception.DeniedException;
-import com.keyforge.common.exception.RateLimitException;
-
-import cn.dev33.satoken.exception.NotLoginException;
-import cn.dev33.satoken.exception.NotPermissionException;
-import cn.dev33.satoken.exception.NotRoleException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessException;
@@ -26,6 +14,19 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import com.keyforge.common.ApiProblem;
+import com.keyforge.common.exception.ApiException;
+import com.keyforge.common.exception.DeniedException;
+import com.keyforge.common.exception.RateLimitException;
+import com.keyforge.pojo.enums.AuditLevelEnum;
+import com.keyforge.pojo.enums.ErrorCodeEnum;
+import com.keyforge.security.ActorProvider;
+import com.keyforge.service.AuditService;
+
+import cn.dev33.satoken.exception.NotLoginException;
+import cn.dev33.satoken.exception.NotPermissionException;
+import cn.dev33.satoken.exception.NotRoleException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -53,7 +54,7 @@ public class GlobalExceptionHandler {
             MethodArgumentNotValidException.class,
             MissingServletRequestParameterException.class,
             MethodArgumentTypeMismatchException.class,
-            HttpMessageNotReadableException.class})
+            HttpMessageNotReadableException.class })
     public ResponseEntity<Object> handleBadRequestException(Exception exception) {
         return createProblemResponse(ErrorCodeEnum.INVALID_REQUEST, "request body or parameters are invalid");
     }
@@ -75,10 +76,11 @@ public class GlobalExceptionHandler {
         return createProblemResponse(ErrorCodeEnum.INVALID_TOKEN, ErrorCodeEnum.INVALID_TOKEN.defaultDetail());
     }
 
-    @ExceptionHandler({NotRoleException.class, NotPermissionException.class})
+    @ExceptionHandler({ NotRoleException.class, NotPermissionException.class })
     public ResponseEntity<Object> handleNotRoleException(Exception exception) {
         try {
-            auditService.recordDeniedAuditEvent(actorProvider.getCurrentActor(), AuditLevelEnum.L4, "ACCESS_DENIED", "API", null,
+            auditService.recordDeniedAuditEvent(actorProvider.getCurrentActor(), AuditLevelEnum.L4, "ACCESS_DENIED",
+                    "API", null,
                     null, false, ErrorCodeEnum.FORBIDDEN_ROLE.code(), java.util.Map.of());
         } catch (RuntimeException auditFailure) {
             log.warn("could not record role denial audit event", auditFailure);

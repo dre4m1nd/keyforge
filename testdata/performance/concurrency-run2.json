@@ -1,0 +1,63 @@
+{
+  "baseUrl": "http://127.0.0.1:8080",
+  "levels": [
+    {
+      "level": 1,
+      "total": 15,
+      "elapsedMs": 137,
+      "throughput": 110,
+      "p50": 9,
+      "p95": 11,
+      "p99": 11,
+      "statuses": {
+        "OK": 15
+      }
+    },
+    {
+      "level": 8,
+      "total": 120,
+      "elapsedMs": 426,
+      "throughput": 281,
+      "p50": 22,
+      "p95": 53,
+      "p99": 71,
+      "statuses": {
+        "OK": 120
+      }
+    },
+    {
+      "level": 32,
+      "total": 480,
+      "elapsedMs": 1791,
+      "throughput": 268,
+      "p50": 108,
+      "p95": 174,
+      "p99": 207,
+      "statuses": {
+        "OK": 480
+      }
+    },
+    {
+      "level": 64,
+      "total": 960,
+      "elapsedMs": 3251,
+      "throughput": 295,
+      "p50": 207,
+      "p95": 278,
+      "p99": 319,
+      "statuses": {
+        "OK": 960
+      }
+    }
+  ],
+  "quota": {
+    "limit": 10,
+    "attempts": 100,
+    "success": 10,
+    "quotaExceeded": 90,
+    "rateLimited": 0,
+    "other": [],
+    "oversold": false
+  },
+  "note": "quota check is conclusive"
+}
